@@ -14,6 +14,10 @@ from werkzeug.security import check_password_hash
 
 class PasswordResetTests(unittest.TestCase):
     test_email = "member@example.com"
+    primary_phone = "9876543210"
+    primary_password = "test-primary-password"
+    legacy_phone = "9876500000"
+    legacy_password = "test-legacy-password"
 
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -33,9 +37,29 @@ class PasswordResetTests(unittest.TestCase):
         self.environment_patch.start()
         app_module.init_db()
         conn = app_module.get_db_connection()
+        conn.executemany(
+            """
+            INSERT INTO users (username, email, phone_number, password_hash)
+            VALUES (?, ?, ?, ?)
+            """,
+            [
+                (
+                    self.primary_phone,
+                    self.test_email,
+                    self.primary_phone,
+                    app_module.generate_password_hash(self.primary_password),
+                ),
+                (
+                    self.legacy_phone,
+                    f"{self.legacy_phone}@ckd.local",
+                    self.legacy_phone,
+                    app_module.generate_password_hash(self.legacy_password),
+                ),
+            ],
+        )
         conn.execute(
             "UPDATE users SET email = ? WHERE phone_number = ?",
-            (self.test_email, "9876543210"),
+            (self.test_email, self.primary_phone),
         )
         conn.commit()
         conn.close()
@@ -56,6 +80,22 @@ class PasswordResetTests(unittest.TestCase):
         self.client.get("/login")
         with self.client.session_transaction() as browser_session:
             return browser_session["login_csrf"]
+
+    def test_database_initialization_does_not_create_demo_data(self) -> None:
+        conn = app_module.get_db_connection()
+        conn.execute("DELETE FROM users")
+        conn.execute("DELETE FROM predictions")
+        conn.commit()
+        conn.close()
+
+        app_module.init_db()
+
+        conn = app_module.get_db_connection()
+        user_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        prediction_count = conn.execute("SELECT COUNT(*) FROM predictions").fetchone()[0]
+        conn.close()
+        self.assertEqual(user_count, 0)
+        self.assertEqual(prediction_count, 0)
 
     def test_auth_pages_do_not_show_forgot_password_option(self) -> None:
         for path in ("/login", "/signup"):
@@ -78,8 +118,8 @@ class PasswordResetTests(unittest.TestCase):
             "/login",
             data={
                 "csrf_token": csrf_token,
-                "phone_number": "9876543210",
-                "password": "admin123",
+                "phone_number": self.primary_phone,
+                "password": self.primary_password,
             },
         )
         self.assertEqual(login_response.status_code, 302)
@@ -282,9 +322,9 @@ class PasswordResetTests(unittest.TestCase):
                 "/migrate-account",
                 data={
                     "csrf_token": csrf_token,
-                    "phone_number": "9876500000",
+                    "phone_number": self.legacy_phone,
                     "email": new_email,
-                    "password": "ckd2026",
+                    "password": self.legacy_password,
                 },
             )
             self.assertEqual(response.status_code, 200)
@@ -297,11 +337,11 @@ class PasswordResetTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 302)
         with self.client.session_transaction() as browser_session:
-            self.assertEqual(browser_session["user"], "9876500000")
+            self.assertEqual(browser_session["user"], self.legacy_phone)
         conn = app_module.get_db_connection()
         user = conn.execute(
             "SELECT email FROM users WHERE phone_number = ?",
-            ("9876500000",),
+            (self.legacy_phone,),
         ).fetchone()
         conn.close()
         self.assertEqual(user["email"], new_email)
@@ -348,14 +388,14 @@ class PasswordResetTests(unittest.TestCase):
                 "/login",
                 data={
                     "csrf_token": csrf_token,
-                    "phone_number": "9876543210",
-                    "password": "admin123",
+                    "phone_number": self.primary_phone,
+                    "password": self.primary_password,
                 },
             )
 
         self.assertEqual(response.status_code, 302)
         with self.client.session_transaction() as browser_session:
-            self.assertEqual(browser_session["user"], "9876543210")
+            self.assertEqual(browser_session["user"], self.primary_phone)
 
     def test_invalid_phone_password_is_rejected(self) -> None:
         csrf_token = self.login_csrf_token()
@@ -363,7 +403,7 @@ class PasswordResetTests(unittest.TestCase):
             "/login",
             data={
                 "csrf_token": csrf_token,
-                "phone_number": "9876543210",
+                "phone_number": self.primary_phone,
                 "password": "incorrect",
             },
         )
@@ -382,8 +422,8 @@ class PasswordResetTests(unittest.TestCase):
             "/login",
             data={
                 "csrf_token": csrf_token,
-                "phone_number": "9876543210",
-                "password": "admin123",
+                "phone_number": self.primary_phone,
+                "password": self.primary_password,
             },
         )
         self.assertEqual(response.status_code, 302)

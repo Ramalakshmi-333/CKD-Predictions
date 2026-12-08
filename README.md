@@ -91,6 +91,12 @@ Then visit:
 
 - http://127.0.0.1:5000/
 
+## Deploying on Render
+
+The repository includes a `render.yaml` blueprint. In Render, create a new Blueprint from this repository; it installs `requirements.txt`, runs the Flask app with Gunicorn, and generates `FLASK_SECRET_KEY` for the service.
+
+The trained model bundle in `artifacts/ckd_model.joblib` is required and is included in the repository. Local environment files and the SQLite database are excluded from new commits. Render's local filesystem is not durable by default, so configure persistent database storage before relying on saved accounts or screening records. Do not deploy real patient information or credentials in the repository.
+
 The prediction form groups the main clinical inputs into clear sections. Numeric results use numeric fields, and common categorical values use dropdowns. Each field shows its expected unit and an indicative reference value or interval where appropriate; these are general guides, so use the units and results from the original lab report. The interface is responsive for desktop and mobile screens.
 
 After analysis, the results page displays a probability chart comparing the model's CKD and No CKD estimates for that submitted patient report. These are screening estimates, not a clinical diagnosis.

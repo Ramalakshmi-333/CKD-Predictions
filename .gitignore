@@ -1,3 +1,11 @@
 .env
 __pycache__/
 *.py[cod]
+users.db
+users.db-*
+.venv/
+demo_cookie.txt
+login_out.txt
+predict_out.html
+signup_cookie.txt
+signup_out.txt

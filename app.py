@@ -397,18 +397,6 @@ def init_db() -> None:
         conn.execute("DROP TABLE users")
         conn.execute("ALTER TABLE users_new RENAME TO users")
 
-    seed_users = [
-        ("9876543210", "admin123"),
-        ("9876500000", "ckd2026"),
-    ]
-
-    for phone_number, password in seed_users:
-        normalized_phone = normalize_phone_number(phone_number)
-        conn.execute(
-            "INSERT OR IGNORE INTO users (username, email, phone_number, password_hash) VALUES (?, ?, ?, ?)",
-            (normalized_phone, f"{normalized_phone}@ckd.local", normalized_phone, generate_password_hash(password)),
-        )
-
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS predictions (
@@ -446,28 +434,6 @@ def init_db() -> None:
         )
         """
     )
-
-    pred_count = conn.execute("SELECT COUNT(*) FROM predictions").fetchone()[0]
-    if pred_count == 0:
-        now = datetime.datetime.now(datetime.timezone.utc)
-        sample_preds = [
-            ("P-1042", "9876543210", 67.0, 150.0, 1.010, 3.0, 0.0, "normal", "abnormal", "present", "notpresent", 180.0, 52.0, 2.4, 134.0, 4.8, 10.2, 32.0, 8400.0, 3.8, "yes", "yes", "no", "poor", "yes", "no", "CKD", "High", 0.942, (now - datetime.timedelta(days=2)).strftime("%Y-%m-%d %H:%M:%S")),
-            ("P-1041", "9876543210", 45.0, 128.0, 1.020, 1.0, 0.0, "normal", "normal", "notpresent", "notpresent", 108.0, 28.0, 0.9, 140.0, 4.2, 14.8, 44.0, 7200.0, 5.0, "no", "no", "no", "good", "no", "no", "No CKD", "Low", 0.125, (now - datetime.timedelta(days=5)).strftime("%Y-%m-%d %H:%M:%S")),
-            ("P-1040", "9876543210", 58.0, 142.0, 1.015, 2.0, 1.0, "normal", "normal", "notpresent", "notpresent", 145.0, 42.0, 1.7, 137.0, 4.4, 11.6, 36.0, 7800.0, 4.2, "yes", "no", "no", "good", "no", "no", "CKD", "Moderate", 0.584, (now - datetime.timedelta(days=10)).strftime("%Y-%m-%d %H:%M:%S")),
-            ("P-1039", "9876543210", 72.0, 160.0, 1.010, 4.0, 2.0, "abnormal", "abnormal", "present", "present", 210.0, 78.0, 3.2, 131.0, 5.2, 8.9, 28.0, 9200.0, 3.2, "yes", "yes", "yes", "poor", "yes", "yes", "CKD", "High", 0.982, (now - datetime.timedelta(days=16)).strftime("%Y-%m-%d %H:%M:%S")),
-            ("P-1038", "9876543210", 34.0, 118.0, 1.025, 0.0, 0.0, "normal", "normal", "notpresent", "notpresent", 95.0, 22.0, 0.8, 142.0, 4.1, 15.6, 47.0, 6800.0, 5.3, "no", "no", "no", "good", "no", "no", "No CKD", "Low", 0.078, (now - datetime.timedelta(days=23)).strftime("%Y-%m-%d %H:%M:%S")),
-            ("P-1037", "9876543210", 61.0, 138.0, 1.015, 1.0, 0.0, "normal", "normal", "notpresent", "notpresent", 130.0, 38.0, 1.4, 138.0, 4.3, 12.1, 38.0, 7500.0, 4.4, "yes", "yes", "no", "good", "no", "no", "CKD", "Moderate", 0.621, (now - datetime.timedelta(days=31)).strftime("%Y-%m-%d %H:%M:%S")),
-        ]
-        conn.executemany(
-            """
-            INSERT INTO predictions (
-                patient_id, user, age, bp, sg, al, su, rbc, pc, pcc, ba,
-                bgr, bu, sc, sod, pot, hemo, pcv, wc, rc, htn, dm, cad,
-                appet, pe, ane, result, risk_level, probability, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            sample_preds
-        )
 
     conn.commit()
     conn.close()
