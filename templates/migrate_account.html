@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Set Up Email Sign-In - CKD Prediction</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #ecf5ff, #dfefff);
+        font-family: Arial, sans-serif;
+      }
+      .auth-card {
+        width: min(460px, 92vw);
+        background: #fff;
+        border-radius: 18px;
+        padding: 30px 28px;
+        box-shadow: 0 12px 35px rgba(27, 69, 130, 0.12);
+      }
+      h1 { margin: 0 0 8px; text-align: center; color: #143d73; }
+      .subtitle { text-align: center; color: #596d84; margin-bottom: 24px; }
+      form { display: flex; flex-direction: column; gap: 14px; }
+      label { font-weight: 600; color: #2d4058; }
+      input {
+        display: block;
+        width: 100%;
+        margin-top: 6px;
+        padding: 12px 14px;
+        border: 1px solid #cad9f5;
+        border-radius: 10px;
+        font-size: 15px;
+      }
+      button {
+        margin-top: 8px;
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 16px;
+        color: #fff;
+        background: linear-gradient(135deg, #3d79de, #234ea6);
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .error, .success { padding: 10px 12px; border-radius: 8px; line-height: 1.5; }
+      .error { background: #fff0f0; color: #b00020; border: 1px solid #f5c2c7; }
+      .success { background: #edf9f3; color: #1b7b46; border: 1px solid #bfe4cf; }
+      .links { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; font-size: 14px; }
+      .links a { color: #2a5eb6; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <main class="auth-card">
+      {% if stage == "unavailable" %}
+        <h1>Email sign-in unavailable</h1>
+        <div class="subtitle">Your existing account has not been changed.</div>
+        <div class="error" role="alert">
+          Configure <code>GMAIL_SMTP_USER</code> and
+          <code>GMAIL_SMTP_APP_PASSWORD</code> in the project's <code>.env</code>,
+          then restart the app.
+        </div>
+      {% elif stage == "verify" %}
+        <h1>Verify your email</h1>
+        <div class="subtitle">Enter the 6-digit code sent to your new email address.</div>
+      {% else %}
+        <h1>Set Up Email Sign-In</h1>
+        <div class="subtitle">
+          Verify your existing phone and password once. Future sign-ins use your email code.
+        </div>
+      {% endif %}
+
+      {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+      {% if message %}<div class="success" role="status">{{ message }}</div>{% endif %}
+
+      {% if stage == "verify" %}
+        <form method="post" action="{{ url_for('migrate_account') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <label for="code">Email verification code
+            <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required />
+          </label>
+          <button type="submit">Verify email and sign in</button>
+        </form>
+        <form method="post" action="{{ url_for('migrate_account') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" name="action" value="resend">Resend code</button>
+        </form>
+        <div class="links">
+          <a href="{{ url_for('migrate_account', restart=1) }}">Start again</a>
+        </div>
+      {% elif stage == "request" %}
+        <form method="post" action="{{ url_for('migrate_account') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <label for="phone_number">Existing phone number
+            <input id="phone_number" name="phone_number" type="tel" autocomplete="tel" required />
+          </label>
+          <label for="password">Current password
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <label for="email">New email address
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required />
+          </label>
+          <button type="submit">Send verification code</button>
+        </form>
+      {% endif %}
+
+      <div class="links">
+        <a href="{{ url_for('login') }}">Back to sign in</a>
+      </div>
+    </main>
+    {% include "chatbot.html" %}
+  </body>
+</html>

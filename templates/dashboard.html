@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CKDGuard | Clinic Dashboard</title>
+  <style>
+    :root {
+      --bg: #081426;
+      --panel: #10213a;
+      --panel-hover: #142847;
+      --ink: #e8f1f8;
+      --ink-dim: #9ab3c9;
+      --mute: #8da4ba;
+      --line: #1d3452;
+      --accent: #4cc9e0;
+      --accent-hover: #6ee6fa;
+      --accent-ink: #06202b;
+      --ok: #3ccf91;
+      --ok-soft: rgba(60, 207, 145, 0.15);
+      --warn: #f0a93b;
+      --warn-soft: rgba(240, 169, 59, 0.15);
+      --bad: #f06a6a;
+      --bad-soft: rgba(240, 106, 106, 0.15);
+      --soft: #14304a;
+      --card-shadow: 0 10px 28px rgba(3, 10, 20, 0.45);
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f2f7f8;
+      --panel: #ffffff;
+      --panel-hover: #f7fafb;
+      --ink: #183047;
+      --ink-dim: #456175;
+      --mute: #6b818b;
+      --line: #d6e2e5;
+      --accent: #278e83;
+      --accent-hover: #1f776e;
+      --accent-ink: #ffffff;
+      --ok: #1f9d6b;
+      --ok-soft: #eaf8f0;
+      --warn: #d98a14;
+      --warn-soft: #fef5e7;
+      --bad: #d64545;
+      --bad-soft: #fdf0f0;
+      --soft: #eaf6f5;
+      --card-shadow: 0 8px 24px rgba(25, 61, 73, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Navigation Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      background: rgba(16, 33, 58, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 4px 22px rgba(2, 8, 18, 0.35);
+    }
+
+    :root[data-theme="light"] .top-header {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 4px 18px rgba(18, 51, 65, 0.06);
+    }
+
+    .nav-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 11px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      place-items: center;
+      color: #83dfd2;
+      border-radius: 12px;
+      background: #1c5260;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-mark svg { width: 28px; height: 28px; }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      line-height: 1.15;
+    }
+
+    :root[data-theme="light"] .brand-name {
+      color: #12384a;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+
+    /* Top Navigation Tabs: First CKD Prediction, Next Dashboard */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(8, 20, 38, 0.6);
+      padding: 4px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+
+    :root[data-theme="light"] .top-nav {
+      background: #e9f3f5;
+      border-color: #d1e2e6;
+    }
+
+    .top-nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 18px;
+      color: var(--mute);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 9px;
+      transition: all 160ms ease;
+    }
+
+    .top-nav-link:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .top-nav-link.active {
+      color: #fff;
+      background: linear-gradient(100deg, #248b87, #287d82);
+      box-shadow: 0 4px 14px rgba(36, 139, 135, 0.35);
+    }
+
+    :root[data-theme="light"] .top-nav-link.active {
+      background: linear-gradient(100deg, #278e83, #1f776e);
+      color: #fff;
+    }
+
+    .nav-icon {
+      display: grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+    }
+
+    .nav-icon svg { width: 17px; height: 17px; }
+
+    /* Top Utility Actions */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .user-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: var(--soft);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 650;
+      border: 1px solid var(--line);
+    }
+
+    .user-tag svg { width: 15px; height: 15px; color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 15px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 0;
+      transition: all 160ms ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(100deg, var(--accent), #22bfdc);
+      color: var(--accent-ink);
+      box-shadow: 0 4px 14px rgba(76, 201, 224, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(100deg, var(--accent-hover), #45d6ee);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(76, 201, 224, 0.35);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .btn-ghost:hover {
+      background: var(--soft);
+      border-color: var(--accent);
+    }
+
+    .btn-logout {
+      background: #193854;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 160ms ease;
+    }
+
+    .btn-logout:hover { background: #23527a; }
+
+    /* Main Container */
+    main {
+      width: min(100%, 1440px);
+      margin: 0 auto;
+      padding: 26px clamp(16px, 2.5vw, 36px) 50px;
+      background:
+        radial-gradient(ellipse at 95% 8%, rgba(76, 201, 224, 0.07), transparent 420px),
+        var(--bg);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .page-header h1 {
+      margin: 0;
+      font-size: clamp(24px, 2.2vw, 32px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .page-header p {
+      margin: 4px 0 0;
+      color: var(--mute);
+      font-size: 14px;
+    }
+
+    /* KPI Summary Cards Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      min-width: 0;
+      transition: border-color 160ms ease, transform 160ms ease;
+    }
+
+    .card:hover {
+      border-color: rgba(76, 201, 224, 0.35);
+    }
+
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .kpi-label {
+      color: var(--mute);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--accent);
+    }
+
+    .kpi-icon svg { width: 18px; height: 18px; }
+
+    .kpi-value {
+      display: block;
+      font-size: clamp(28px, 2.4vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      line-height: 1.15;
+      margin: 4px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-footer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .badge-tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 750;
+    }
+
+    .badge-tag.up { background: var(--ok-soft); color: var(--ok); }
+    .badge-tag.dn { background: var(--bad-soft); color: var(--bad); }
+    .badge-tag.warn { background: var(--warn-soft); color: var(--warn); }
+    .kpi-sub { color: var(--mute); }
+
+    /* Layout Grids */
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .card-title-group {
+      margin-bottom: 16px;
+    }
+
+    .card-title-group h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .card-title-group p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--mute);
+    }
+
+    /* Screenings Bar Chart */
+    .chart-container {
+      width: 100%;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--mute);
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chart-legend i {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* Donut Chart */
+    .donut-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-svg-wrap {
+      display: grid;
+      place-items: center;
+      margin: 10px 0;
+    }
+
+    /* Horizontal Factor Bars */
+    .factors-list {
+      display: grid;
+      gap: 13px;
+    }
+
+    .factor-item {
+      display: grid;
+      grid-template-columns: 180px 1fr 45px;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .factor-name {
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .factor-track {
+      height: 9px;
+      background: var(--soft);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .factor-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #1f7e91, var(--accent));
+      transition: width 400ms ease;
+    }
+
+    .factor-pct {
+      color: var(--accent);
+      font-weight: 750;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* CKD Stage Reference List */
+    .stages-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stage-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .stage-badge {
+      display: grid;
+      place-items: center;
+      height: 36px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .stage-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-desc {
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .stage-egfr {
+      color: var(--mute);
+      font-size: 11px;
+    }
+
+    /* Recent Assessments Table Card */
+    .table-card {
+      margin-bottom: 20px;
+    }
+
+    .table-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .table-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      position: relative;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--mute);
+      pointer-events: none;
+    }
+
+    .search-input {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 12px 7px 32px;
+      font: inherit;
+      font-size: 13px;
+      width: 220px;
+      outline: none;
+      transition: border-color 160ms ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-select {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 920px;
+    }
+
+    th {
+      text-align: left;
+      color: var(--mute);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--soft);
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    tr:hover td {
+      background: rgba(76, 201, 224, 0.03);
+    }
+
+    .patient-cell {
+      font-weight: 750;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill.High { background: var(--bad); color: #fff; }
+    .pill.Moderate { background: var(--warn); color: #211200; }
+    .pill.Low { background: var(--ok); color: #022315; }
+
+    .empty-table-msg {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--mute);
+      font-size: 13px;
+    }
+
+    /* Overall Empty State View */
+    .empty-state-card {
+      text-align: center;
+      padding: 60px 24px;
+      margin-bottom: 24px;
+      background: var(--panel);
+      border: 1px dashed var(--line);
+      border-radius: 16px;
+    }
+
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--soft);
+      color: var(--accent);
+    }
+
+    .empty-icon svg { width: 34px; height: 34px; }
+
+    .empty-state-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 750;
+      color: var(--ink);
+    }
+
+    .empty-state-card p {
+      max-width: 480px;
+      margin: 0 auto 20px;
+      color: var(--mute);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* Medical Notice */
+    .medical-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      color: var(--mute);
+      font-size: 12px;
+      line-height: 1.45;
+      margin-top: 14px;
+    }
+
+    .medical-notice svg {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      color: var(--accent);
+      margin-top: 1px;
+    }
+
+    .medical-notice strong {
+      color: var(--ink);
+    }
+
+    .dashboard-controls {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 0 0 22px;
+      padding: 14px 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+
+    .date-filter, .download-actions {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date-field {
+      display: grid;
+      gap: 4px;
+      color: var(--mute);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .date-field input {
+      min-height: 36px;
+      padding: 6px 9px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .date-filter .btn, .download-actions .btn { min-height: 36px; }
+
+    .comparison-chart {
+      display: grid;
+      gap: 18px;
+      padding: 12px 0;
+    }
+
+    .comparison-row {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr) 48px;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .comparison-label { color: var(--ink); font-weight: 700; }
+
+    .comparison-track {
+      height: 14px;
+      overflow: hidden;
+      background: var(--soft);
+      border-radius: 99px;
+    }
+
+    .comparison-fill {
+      height: 100%;
+      min-width: 0;
+      border-radius: inherit;
+      transition: width 250ms ease;
+    }
+
+    .comparison-fill.positive { background: var(--bad); }
+    .comparison-fill.negative { background: var(--ok); }
+    .comparison-value { color: var(--mute); text-align: right; font-variant-numeric: tabular-nums; }
+
+    .dashboard-footer {
+      margin: 18px auto 28px;
+      width: min(100%, 1440px);
+      padding: 0 clamp(16px, 2.5vw, 36px);
+    }
+
+    .dashboard-footer .medical-notice { margin-top: 0; }
+
+    @media print {
+      .top-header, .dashboard-controls, .page-header > div:last-child, .table-actions, .help-chat {
+        display: none !important;
+      }
+
+      body, main { background: #fff !important; color: #111 !important; }
+      main { width: 100%; padding: 0; }
+      .card, .medical-notice { box-shadow: none; break-inside: avoid; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; font-size: 10px; }
+      th, td { padding: 5px; }
+      .dashboard-footer { width: 100%; padding: 0; }
+    }
+
+    /* Focus & Accessibility */
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-cols { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .nav-wrap { padding: 10px 16px; }
+      .brand-tag { display: none; }
+      .top-nav { width: 100%; justify-content: center; order: 3; }
+      .factor-item { grid-template-columns: 130px 1fr 40px; }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .table-actions { width: 100%; }
+      .search-input { width: 100%; }
+      .filter-select { width: 100%; }
+      .top-nav-link { padding: 7px 12px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Header: Brand on left, Features in center (CKD Prediction FIRST, Dashboard NEXT), Profile/Logout on right -->
+  <header class="top-header" role="banner">
+    <div class="nav-wrap">
+      <!-- Brand -->
+      <a class="brand-group" href="/" aria-label="CKDGuard Home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M18 8c-7 0-11 7-10 15 1 7 6 11 12 9 5-2 5-8 4-13-1-6-2-11-6-11Z" fill="currentColor" opacity=".9"/>
+            <path d="M30 8c7 0 11 7 10 15-1 7-6 11-12 9-5-2-5-8-4-13 1-6 2-11 6-11Z" fill="currentColor" opacity=".68"/>
+            <path d="M23 25v15m2-15v15M16 17c4 0 7 3 7 8m9-8c-4 0-7 3-7 8" stroke="#102b3b" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-name">CKDGuard</span>
+          <span class="brand-tag">Early Detection AI</span>
+        </div>
+      </a>
+
+      <!-- Features Menu: 1st CKD Prediction, 2nd Dashboard -->
+      <nav class="top-nav" aria-label="Main features navigation">
+        <a class="top-nav-link" href="/prediction">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 2v2M5 4l1.4 1.4M2 10h2m16 0h2m-3-6-1.4 1.4M7 10a5 5 0 1 1 10 0c0 2-1.1 3-2 4-.6.7-1 1.2-1 2h-4c0-.8-.4-1.3-1-2-.9-1-2-2-2-4Z"/>
+              <path d="M10 19h4m-3 3h2"/>
+            </svg>
+          </span>
+          <span>CKD Prediction</span>
+        </a>
+
+        <a class="top-nav-link active" href="/dashboard" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/>
+            </svg>
+          </span>
+          <span>Dashboard</span>
+        </a>
+      </nav>
+
+      <!-- Right Utility Controls -->
+      <div class="top-actions">
+        <div class="user-tag">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+          <span>{{ username }}</span>
+        </div>
+        <button class="btn btn-ghost" id="theme-toggle" type="button" aria-label="Toggle theme">
+          Switch theme
+        </button>
+        <a class="btn btn-ghost" href="{{ url_for('account_email') }}">Recovery email</a>
+        <a class="btn-logout" href="/logout">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main>
+    <div class="page-header">
+      <div>
+        <h1>Clinic overview</h1>
+        <p>Screening activity, patient stratification, and CKD risk at a glance.</p>
+      </div>
+      <div>
+        <a class="btn btn-primary" href="/prediction">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          New prediction
+        </a>
+      </div>
+    </div>
+
+    <section class="dashboard-controls" aria-label="Dashboard date range and report downloads">
+      <form class="date-filter" method="get" action="/dashboard">
+        <label class="date-field" for="start-date">
+          From
+          <input id="start-date" name="start_date" type="date" value="{{ start_date }}">
+        </label>
+        <label class="date-field" for="end-date">
+          To
+          <input id="end-date" name="end_date" type="date" value="{{ end_date }}">
+        </label>
+        <button class="btn btn-primary" type="submit">Apply range</button>
+        <a class="btn btn-ghost" href="/dashboard">Reset</a>
+      </form>
+      <div class="download-actions">
+        <a class="btn btn-ghost" href="{{ url_for('export_dashboard_csv', start_date=start_date, end_date=end_date) }}">Download CSV</a>
+        <a class="btn btn-ghost" href="{{ url_for('export_dashboard_pdf', start_date=start_date, end_date=end_date) }}">Download PDF</a>
+      </div>
+    </section>
+
+    {% if stats.total_screenings == 0 %}
+      <!-- Empty State When User Has 0 Predictions -->
+      <section class="empty-state-card" aria-label="No data">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+        </div>
+        <h2>No patient screenings recorded yet</h2>
+        <p>No patient screenings were found in this date range. Adjust the dates or run a new clinical screening to populate the dashboard.</p>
+        <a class="btn btn-primary" href="/prediction">Make Your First Prediction</a>
+      </section>
+    {% endif %}
+
+      <!-- Four Summary Cards -->
+      <section class="kpi-grid" aria-label="Screening KPI metrics">
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Total screenings</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+            </span>
+          </div>
+          <strong class="kpi-value">{{ stats.total_screenings }}</strong>
+          <div class="kpi-footer">
+            <span class="badge-tag up">+{{ stats.total_screenings }} total</span>
+            <span class="kpi-sub">evaluations recorded</span>
+          </div>
+        </div>
+
+        <!-- CKD Likely Count with % -->
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">CKD likely</span>
+            <span class="kpi-icon" aria-hidden="true" style="color:var(--bad);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </span>
+          </div>
+          <strong class="kpi-value" style="color:var(--bad);">{{ stats.ckd_likely_count }}</strong>
+          <div class="kpi-footer">
+            <span class="badge-tag dn">{{ stats.ckd_likely_percent }}% of screened</span>
+            <span class="kpi-sub">flagged positive</span>
+          </div>
+        </div>
+
+        <!-- High-risk Patients -->
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">High-risk patients</span>
+            <span class="kpi-icon" aria-hidden="true" style="color:var(--warn);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+          </div>
+          <strong class="kpi-value" style="color:var(--warn);">{{ stats.high_risk_count }}</strong>
+          <div class="kpi-footer">
+            <span class="badge-tag warn">Need follow-up</span>
+            <span class="kpi-sub">priority review</span>
+          </div>
+        </div>
+
+        <!-- Average Patient Age -->
+        <div class="card kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Average patient age</span>
+            <span class="kpi-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
+            </span>
+          </div>
+          <strong class="kpi-value">{{ stats.average_age if stats.average_age > 0 else '–' }}</strong>
+          <div class="kpi-footer">
+            <span class="badge-tag up">years</span>
+            <span class="kpi-sub">patient cohort mean</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screening trend and risk distribution -->
+      <section class="two-cols">
+        <div class="card">
+          <div class="card-title-group">
+            <h2>Screening trend</h2>
+            <p>Screenings recorded during the selected date range</p>
+          </div>
+          <div class="chart-container" id="bars-chart"></div>
+          <div class="chart-legend" aria-label="Bar chart legend">
+            <span><i style="background:var(--accent);"></i>Screened</span>
+          </div>
+        </div>
+
+        <div class="card donut-layout">
+          <div class="card-title-group" style="width:100%;text-align:left;">
+            <h2>Risk distribution</h2>
+            <p>Screenings categorized by predicted risk level</p>
+          </div>
+          <div class="donut-svg-wrap" id="donut-chart"></div>
+          <div class="chart-legend" id="donut-legend" aria-label="Risk split legend"></div>
+        </div>
+      </section>
+
+      <section class="two-cols">
+        <div class="card">
+          <div class="card-title-group">
+            <h2>CKD positive vs negative</h2>
+            <p>Prediction outcomes within the selected date range</p>
+          </div>
+          <div class="comparison-chart" id="outcome-chart"></div>
+          <div class="chart-legend" aria-label="Prediction outcome legend">
+            <span><i style="background:var(--bad);"></i>CKD positive</span>
+            <span><i style="background:var(--ok);"></i>CKD negative</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card table-card" aria-label="Recent patient assessments">
+        <div class="table-toolbar">
+          <div class="card-title-group" style="margin-bottom:0;">
+            <h2>Recent patient screenings</h2>
+            <p>Review individual patient screening results and clinical variables</p>
+          </div>
+          <div class="table-actions">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                id="patient-search"
+                class="search-input"
+                placeholder="Search by patient ID..."
+                aria-label="Search by patient ID"
+              />
+            </div>
+            <label style="font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;">
+              Show:
+              <select id="risk-filter" class="filter-select" aria-label="Filter by risk level">
+                <option value="All">All risk levels</option>
+                <option value="High">High Risk</option>
+                <option value="Moderate">Moderate Risk</option>
+                <option value="Low">Low Risk</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Patient ID</th>
+                <th scope="col">Screened</th>
+                <th scope="col">Age</th>
+                <th scope="col">Blood Pressure</th>
+                <th scope="col">Albumin</th>
+                <th scope="col">Hypertension</th>
+                <th scope="col">Diabetes</th>
+                <th scope="col">Result</th>
+                <th scope="col">Risk Level</th>
+              </tr>
+            </thead>
+            <tbody id="assessments-body"></tbody>
+          </table>
+          <div id="no-matching-records" class="empty-table-msg" style="display:none;">
+            No assessments found matching the selected filter or search term.
+          </div>
+        </div>
+      </section>
+  </main>
+
+  <footer class="dashboard-footer">
+    <aside class="medical-notice" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <div>
+        <strong>Screening Aid Notice:</strong> CKDGuard risk probabilities are machine learning estimates designed to support clinical triage and screening workflows. They do not constitute a definitive medical diagnosis or replacement for nephrology consultation, comprehensive metabolic panels, and renal ultrasound.
+      </div>
+    </aside>
+  </footer>
+
+  <!-- Interactive Scripts -->
+  <script>
+    var rawStats = {{ stats | tojson }};
+    var weeks = rawStats.weeks || [];
+    var risk = rawStats.risk_split || { Low: 0, Moderate: 0, High: 0 };
+    var assessments = rawStats.recent_assessments || [];
+
+    function $(id) { return document.getElementById(id); }
+
+    // Render Weekly Screenings Bar Chart (SVG)
+    function renderWeeklyBars() {
+      var container = $("bars-chart");
+      if (!container || !weeks.length) return;
+
+      var maxVal = 1;
+      weeks.forEach(function(w) {
+        if (w[1] > maxVal) maxVal = w[1];
+      });
+      if (weeks.every(function(w) { return !w[1]; })) {
+        container.innerHTML = '<p style="color:var(--mute);font-size:13px;padding:24px 0;">No screening trend data available for this range.</p>';
+        return;
+      }
+
+      var svgWidth = 440;
+      var svgHeight = 180;
+      var barWidth = 34;
+      var count = weeks.length;
+      var gap = (svgWidth - (count * barWidth)) / (count + 1);
+
+      var svg = '<svg viewBox="0 0 ' + svgWidth + ' ' + svgHeight + '" width="100%" height="180" role="img" aria-label="Screening trend chart">';
+      svg += '<line x1="0" y1="140" x2="' + svgWidth + '" y2="140" stroke="var(--line)" stroke-width="1" />';
+      svg += '<line x1="0" y1="75" x2="' + svgWidth + '" y2="75" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="1" opacity="0.6" />';
+
+      weeks.forEach(function(w, i) {
+        var x = gap + i * (barWidth + gap);
+        var totalH = Math.max(4, (w[1] / maxVal) * 115);
+        svg += '<rect x="' + x + '" y="' + (140 - totalH) + '" width="' + barWidth + '" height="' + totalH + '" rx="5" fill="var(--accent)" opacity="0.9">';
+        svg += '<title>' + w[0] + ': ' + w[1] + ' screenings</title></rect>';
+
+        svg += '<text x="' + (x + barWidth / 2) + '" y="' + (132 - totalH) + '" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">' + w[1] + '</text>';
+        svg += '<text x="' + (x + barWidth / 2) + '" y="' + 160 + '" text-anchor="middle" font-size="12" font-weight="600" fill="var(--mute)">' + w[0] + '</text>';
+      });
+
+      svg += '</svg>';
+      container.innerHTML = svg;
+    }
+
+    // Render Risk Split Donut Chart (SVG)
+    function renderDonutChart() {
+      var container = $("donut-chart");
+      var legendContainer = $("donut-legend");
+      if (!container) return;
+
+      var total = (risk.Low || 0) + (risk.Moderate || 0) + (risk.High || 0);
+      var colors = { Low: "var(--ok)", Moderate: "var(--warn)", High: "var(--bad)" };
+
+      if (total === 0) {
+        container.innerHTML = '<p style="color:var(--mute);font-size:13px;padding:24px 0;">No risk data available</p>';
+        return;
+      }
+
+      var radius = 62;
+      var circumference = 2 * Math.PI * radius;
+      var offset = 0;
+
+      var svg = '<svg viewBox="0 0 170 170" width="180" height="180" role="img" aria-label="Risk split donut chart">';
+      svg += '<g transform="rotate(-90 85 85)">';
+      svg += '<circle cx="85" cy="85" r="' + radius + '" fill="none" stroke="var(--soft)" stroke-width="20" />';
+
+      ['Low', 'Moderate', 'High'].forEach(function(key) {
+        var val = risk[key] || 0;
+        if (val > 0) {
+          var segLen = (val / total) * circumference;
+          svg += '<circle cx="85" cy="85" r="' + radius + '" fill="none" stroke="' + colors[key] + '" stroke-width="20" stroke-dasharray="' + segLen + ' ' + (circumference - segLen) + '" stroke-dashoffset="' + (-offset) + '">';
+          svg += '<title>' + key + ': ' + val + ' patients (' + Math.round(val / total * 100) + '%)</title></circle>';
+          offset += segLen;
+        }
+      });
+
+      svg += '</g>';
+      svg += '<text x="85" y="82" text-anchor="middle" font-size="28" font-weight="800" fill="var(--ink)">' + total + '</text>';
+      svg += '<text x="85" y="100" text-anchor="middle" font-size="11" font-weight="600" fill="var(--mute)">patients</text>';
+      svg += '</svg>';
+
+      container.innerHTML = svg;
+
+      if (legendContainer) {
+        legendContainer.innerHTML = ['Low', 'Moderate', 'High'].map(function(k) {
+          return '<span><i style="background:' + colors[k] + '"></i>' + k + ' ' + (risk[k] || 0) + '</span>';
+        }).join('');
+      }
+    }
+
+    function renderOutcomeChart() {
+      var container = $("outcome-chart");
+      if (!container) return;
+      var positive = rawStats.ckd_likely_count || 0;
+      var negative = rawStats.ckd_negative_count || 0;
+      var max = Math.max(positive, negative, 1);
+      container.innerHTML = [
+        ["CKD positive", positive, "positive"],
+        ["CKD negative", negative, "negative"]
+      ].map(function(item) {
+        return '<div class="comparison-row">' +
+          '<span class="comparison-label">' + item[0] + '</span>' +
+          '<div class="comparison-track"><div class="comparison-fill ' + item[2] + '" style="width:' + (item[1] / max * 100) + '%"></div></div>' +
+          '<b class="comparison-value">' + item[1] + '</b>' +
+        '</div>';
+      }).join('');
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, function(char) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+      });
+    }
+
+    // Render Recent Assessments Table with Risk Filter & Search
+    function renderAssessmentsTable() {
+      var tbody = $("assessments-body");
+      var emptyMsg = $("no-matching-records");
+      if (!tbody) return;
+
+      var filterVal = $("risk-filter") ? $("risk-filter").value : "All";
+      var searchVal = $("patient-search") ? $("patient-search").value.trim().toLowerCase() : "";
+
+      var filtered = assessments.filter(function(row) {
+        var matchRisk = (filterVal === "All") || (row.risk === filterVal);
+        var matchSearch = !searchVal || (row.patient_id && row.patient_id.toLowerCase().indexOf(searchVal) !== -1);
+        return matchRisk && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        if (emptyMsg) emptyMsg.style.display = "block";
+        return;
+      }
+
+      if (emptyMsg) emptyMsg.style.display = "none";
+      tbody.innerHTML = filtered.map(function(p) {
+        return '<tr>' +
+          '<td class="patient-cell">' + escapeHtml(p.patient_id) + '</td>' +
+          '<td>' + escapeHtml(p.created_at) + '</td>' +
+          '<td>' + escapeHtml(p.age) + '</td>' +
+          '<td>' + escapeHtml(p.bp) + '</td>' +
+          '<td>' + escapeHtml(p.albumin) + '</td>' +
+          '<td>' + escapeHtml(p.hypertension) + '</td>' +
+          '<td>' + escapeHtml(p.diabetes) + '</td>' +
+          '<td>' + escapeHtml(p.result) + '</td>' +
+          '<td><span class="pill ' + escapeHtml(p.risk) + '">' + escapeHtml(p.risk) + '</span></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // Theme Switcher Logic
+    var themeBtn = $("theme-toggle");
+    if (themeBtn) {
+      themeBtn.addEventListener("click", function() {
+        var doc = document.documentElement;
+        var current = doc.getAttribute("data-theme") || "dark";
+        var next = current === "dark" ? "light" : "dark";
+        doc.setAttribute("data-theme", next);
+        localStorage.setItem("ckdguard_theme", next);
+      });
+
+      var savedTheme = localStorage.getItem("ckdguard_theme");
+      if (savedTheme) {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    }
+
+    if ($("risk-filter")) {
+      $("risk-filter").addEventListener("change", renderAssessmentsTable);
+    }
+    if ($("patient-search")) {
+      $("patient-search").addEventListener("input", renderAssessmentsTable);
+    }
+
+    renderWeeklyBars();
+    renderDonutChart();
+    renderOutcomeChart();
+    renderAssessmentsTable();
+  </script>
+  {% include "chatbot.html" %}
+</body>
+</html>

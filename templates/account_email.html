@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recovery Email - CKD Prediction</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #edf5ff 0%, #dfeeff 100%);
+        font-family: Arial, sans-serif;
+      }
+      .auth-card {
+        width: min(480px, 92vw);
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 12px 30px rgba(29, 67, 125, 0.12);
+        padding: 30px 28px;
+      }
+      h1 { text-align: center; margin: 0 0 8px; color: #143d73; }
+      .subtitle { text-align: center; color: #59708a; margin-bottom: 22px; }
+      form { display: flex; flex-direction: column; gap: 14px; }
+      label { font-weight: 600; color: #2d4058; }
+      input {
+        display: block;
+        width: 100%;
+        margin-top: 6px;
+        padding: 12px 14px;
+        border: 1px solid #cad9f5;
+        border-radius: 10px;
+        font-size: 15px;
+      }
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 16px;
+        color: #fff;
+        background: linear-gradient(135deg, #3d79de, #234ea6);
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .error, .success {
+        border-radius: 8px;
+        line-height: 1.5;
+        padding: 10px 12px;
+      }
+      .error { color: #8d1724; background: #fff0f0; border: 1px solid #f5c2c7; }
+      .success { color: #1b7b46; background: #edf9f3; border: 1px solid #bfe4cf; }
+      .support-links { margin-top: 18px; text-align: center; font-size: 14px; }
+      .support-links a { color: #2a5eb6; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <main class="auth-card">
+      {% if stage == "verify" %}
+        <h1>Verify recovery email</h1>
+        <div class="subtitle">Enter the 6-digit code sent to your new email address.</div>
+      {% else %}
+        <h1>Recovery Email</h1>
+        <div class="subtitle">
+          {% if current_email %}
+            Current email: {{ current_email }}
+          {% else %}
+            Add an email address so you can reset your password.
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+      {% if message %}<div class="success" role="status">{{ message }}</div>{% endif %}
+
+      {% if stage == "verify" %}
+        <form method="post" action="{{ url_for('account_email') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <label for="code">Verification code
+            <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required />
+          </label>
+          <button type="submit">Verify email</button>
+        </form>
+        <form method="post" action="{{ url_for('account_email') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" name="action" value="resend">Resend code</button>
+        </form>
+        <div class="support-links">
+          <a href="{{ url_for('account_email', restart=1) }}">Use a different email</a>
+        </div>
+      {% else %}
+        <form method="post" action="{{ url_for('account_email') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <label for="email">New recovery email
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required />
+          </label>
+          <label for="password">Current password
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit">Send verification code</button>
+        </form>
+      {% endif %}
+
+      <div class="support-links">
+        <a href="{{ url_for('index') }}">Back to CKD dashboard</a>
+      </div>
+    </main>
+    {% include "chatbot.html" %}
+  </body>
+</html>

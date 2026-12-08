@@ -1,0 +1,8 @@
+Flask==3.0.3
+pandas==2.2.2
+numpy==2.1.4
+scikit-learn==1.5.2
+joblib==1.4.2
+requests==2.32.3
+imbalanced-learn==0.12.3
+python-dotenv==1.2.1

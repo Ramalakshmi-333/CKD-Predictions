@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CKDGuard | CKD Prediction</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        color: #183047;
+        background: #f2f7f8;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background: #f2f7f8;
+      }
+
+      .app-shell {
+        display: grid;
+        grid-template-columns: 252px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 24px 16px;
+        color: #e7f4f5;
+        background: linear-gradient(160deg, #12384a 0%, #102b3b 100%);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 4px 10px 28px;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        flex: 0 0 58px;
+        place-items: center;
+        color: #83dfd2;
+        border-radius: 17px;
+        background: #1c5260;
+      }
+
+      .brand-mark svg { width: 40px; height: 40px; }
+
+      .brand-name {
+        margin: 0;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+      }
+
+      .brand-tagline {
+        margin: 5px 0 0;
+        color: #b7d0d6;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .side-nav {
+        display: grid;
+        gap: 8px;
+        margin-top: 2px;
+      }
+
+      .nav-item {
+        display: flex;
+        min-height: 48px;
+        align-items: center;
+        gap: 13px;
+        padding: 0 14px;
+        color: #d4e4e8;
+        border-radius: 11px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+      }
+
+      .nav-item:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateX(2px);
+      }
+
+      .nav-item.active {
+        color: #fff;
+        background: linear-gradient(100deg, #248b87, #287d82);
+        box-shadow: inset 0 0 0 1px rgba(180, 242, 232, 0.2);
+      }
+
+      a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+        outline: 3px solid rgba(36, 139, 135, 0.38);
+        outline-offset: 3px;
+      }
+
+      .nav-icon {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+        place-items: center;
+      }
+
+      .nav-icon svg { width: 21px; height: 21px; }
+
+      .sidebar-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: auto 10px 18px;
+        padding: 18px 14px;
+        color: #e8f3ff;
+        border: 1px solid rgba(187, 217, 246, 0.1);
+        border-radius: 14px;
+        background: rgba(50, 105, 113, 0.34);
+        font-size: 14px;
+        font-weight: 650;
+        line-height: 1.45;
+      }
+
+      .sidebar-note svg {
+        width: 29px;
+        height: 29px;
+        flex: 0 0 29px;
+        color: #66d1c8;
+      }
+
+      main {
+        min-width: 0;
+        background:
+          radial-gradient(ellipse at 95% 8%, rgba(97, 189, 176, 0.12), transparent 360px),
+          #f5f8fa;
+      }
+
+      .topbar {
+        display: flex;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        min-height: 66px;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 24px;
+        padding: 10px 34px;
+        border-bottom: 1px solid #e5ecef;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #365164;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .user-info svg { width: 18px; height: 18px; }
+
+      .logout {
+        padding: 8px 16px;
+        color: #fff;
+        border-radius: 999px;
+        background: #194452;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 160ms ease, transform 160ms ease;
+      }
+
+      .logout:hover { background: #24766f; transform: translateY(-1px); }
+
+      .page-content {
+        width: min(100%, 1500px);
+        margin: 0 auto;
+        padding: 30px clamp(18px, 3vw, 44px) 40px;
+      }
+
+      .page-heading {
+        position: relative;
+        padding: 4px 132px 22px 0;
+        text-align: left;
+      }
+
+      .page-heading h1 {
+        margin: 0 0 4px;
+        color: #17384b;
+        font-size: clamp(27px, 2.3vw, 38px);
+        font-weight: 780;
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+      }
+
+      .page-heading p {
+        margin: 0;
+        color: #69808d;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      .account-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        margin: 0 0 20px;
+        padding: 20px 22px;
+        border: 1px solid #e1ebec;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(25, 61, 73, 0.045);
+      }
+
+      .account-card h2 {
+        margin: 0 0 3px;
+        color: #17384b;
+        font-size: 16px;
+      }
+
+      .account-card p {
+        margin: 0;
+        color: #718793;
+        font-size: 12px;
+      }
+
+      .account-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 34px;
+        margin: 0;
+      }
+
+      .account-details div { min-width: 130px; }
+      .account-details dt {
+        color: #728692;
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .account-details dd {
+        margin: 3px 0 0;
+        color: #21485a;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .heading-decoration {
+        position: absolute;
+        top: 6px;
+        right: 7px;
+        width: 116px;
+        height: 68px;
+        color: #9cd9d0;
+        opacity: 0.75;
+      }
+
+      .groups {
+        display: grid;
+        grid-template-columns: minmax(190px, 0.88fr) minmax(310px, 1.28fr) minmax(390px, 1.48fr) minmax(250px, 1.05fr);
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .group-card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #e1e9eb;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(25, 61, 73, 0.045);
+        transition: box-shadow 180ms ease, transform 180ms ease;
+      }
+
+      .group-card:hover {
+        box-shadow: 0 12px 30px rgba(25, 61, 73, 0.085);
+        transform: translateY(-2px);
+      }
+
+      .group-heading {
+        display: flex;
+        min-height: 72px;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 16px;
+      }
+
+      .group-card.patient .group-heading { background: #eaf6f5; }
+      .group-card.urine .group-heading { background: #e9f6f3; }
+      .group-card.blood .group-heading { background: #fdf1ef; }
+      .group-card.other .group-heading { background: #f1f2fa; }
+
+      .group-icon {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        place-items: center;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.86);
+      }
+
+      .group-icon svg { width: 22px; height: 22px; }
+      .patient .group-icon, .patient .group-icon svg { color: #277b77; }
+      .urine .group-icon, .urine .group-icon svg { color: #25877c; }
+      .blood .group-icon, .blood .group-icon svg { color: #b95c52; }
+      .other .group-icon, .other .group-icon svg { color: #5e6596; }
+
+      .group-title {
+        margin: 0;
+        color: #183b4d;
+        font-size: 15px;
+        font-weight: 750;
+        line-height: 1.2;
+      }
+
+      .group-subtitle {
+        margin: 3px 0 0;
+        color: #718692;
+        font-size: 11px;
+      }
+
+      .group-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 14px;
+        padding: 18px 16px 20px;
+      }
+
+      .patient .group-fields,
+      .other .group-fields {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .field {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .field label {
+        overflow: hidden;
+        color: #365264;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .field label strong {
+        color: #1b4052;
+        font-size: 12px;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        height: 42px;
+        min-width: 0;
+        padding: 0 12px;
+        color: #29495a;
+        border: 1px solid #d6e2e5;
+        border-radius: 9px;
+        background: #fff;
+        font: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .field input::placeholder { color: #91a2aa; }
+      .field input:focus, .field select:focus {
+        border-color: #3b9a90;
+        box-shadow: 0 0 0 3px rgba(56, 153, 142, 0.13);
+      }
+
+      .analyze-button {
+        display: flex;
+        width: 100%;
+        min-height: 52px;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+        color: #fff;
+        border: 0;
+        border-radius: 11px;
+        background: linear-gradient(100deg, #278e83, #267c82);
+        box-shadow: 0 7px 18px rgba(31, 118, 122, 0.2);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+
+      .analyze-button:hover {
+        background: linear-gradient(100deg, #207c73, #1f6c72);
+        box-shadow: 0 9px 22px rgba(31, 118, 122, 0.25);
+      }
+      .analyze-button svg { width: 19px; height: 19px; }
+
+      .medical-note {
+        margin: 12px 0 0;
+        color: #718692;
+        font-size: 11px;
+        line-height: 1.45;
+        text-align: center;
+        max-width: 760px;
+        margin-right: auto;
+        margin-left: auto;
+      }
+
+      .performance-card {
+        margin-top: 22px;
+        padding: 22px;
+        border: 1px solid #e1ebec;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(25, 61, 73, 0.045);
+      }
+
+      .performance-card h2 {
+        margin: 0 0 14px;
+        color: #17384b;
+        font-size: 22px;
+        letter-spacing: -0.02em;
+      }
+
+      .performance-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .metric-box {
+        padding: 17px 16px;
+        border: 1px solid #e4eeee;
+        border-radius: 13px;
+        background: linear-gradient(180deg, #fbfdfd, #f1f8f7);
+      }
+
+      .metric-box .label {
+        color: #6b818b;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .metric-box strong {
+        display: block;
+        margin-top: 8px;
+        color: #1c5c60;
+        font-size: clamp(24px, 2vw, 32px);
+        letter-spacing: -0.04em;
+      }
+
+      .metric-box small {
+        color: #6b818b;
+        font-size: 11px;
+      }
+
+      @media (max-width: 1450px) {
+        .app-shell { grid-template-columns: 230px minmax(0, 1fr); }
+        .page-content { padding-right: 18px; padding-left: 18px; }
+        .groups {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 14px;
+        }
+        .patient .group-fields, .other .group-fields {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        .app-shell { grid-template-columns: 1fr; }
+        .sidebar {
+          position: static;
+          min-height: 0;
+          height: auto;
+          padding: 10px 14px;
+        }
+        .brand { padding: 2px 4px 10px; }
+        .brand-mark { width: 42px; height: 42px; flex-basis: 42px; }
+        .brand-mark svg { width: 30px; height: 30px; }
+        .brand-name { font-size: 18px; }
+        .brand-tagline { display: none; }
+        .side-nav { display: flex; overflow-x: auto; margin: 0; }
+        .nav-item { min-height: 40px; padding: 0 10px; white-space: nowrap; }
+        .sidebar-note { display: none; }
+        .topbar { min-height: 52px; padding: 8px 16px; }
+        .page-content { padding: 15px 14px 22px; }
+        .page-heading { padding: 0 0 20px; }
+        .page-heading h1 { font-size: 27px; }
+        .page-heading p { font-size: 13px; }
+        .heading-decoration { display: none; }
+        .account-card { align-items: flex-start; flex-direction: column; }
+        .groups { grid-template-columns: 1fr; }
+        .performance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .performance-card { padding: 18px; }
+        .patient .group-fields, .other .group-fields {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 420px) {
+        .group-fields, .patient .group-fields, .other .group-fields {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .user-info { font-size: 11px; }
+        .performance-grid { grid-template-columns: 1fr; }
+        .account-details { gap: 12px 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M18 8c-7 0-11 7-10 15 1 7 6 11 12 9 5-2 5-8 4-13-1-6-2-11-6-11Z" fill="currentColor" opacity=".9"/>
+              <path d="M30 8c7 0 11 7 10 15-1 7-6 11-12 9-5-2-5-8-4-13 1-6 2-11 6-11Z" fill="currentColor" opacity=".68"/>
+              <path d="M23 25v15m2-15v15M16 17c4 0 7 3 7 8m9-8c-4 0-7 3-7 8" stroke="#143b61" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <p class="brand-name">CKDGuard</p>
+            <p class="brand-tagline">Early Detection<br />Healthier Tomorrow</p>
+          </div>
+        </div>
+
+        <nav class="side-nav" aria-label="Main navigation">
+          <a class="nav-item active" href="#dashboard-details" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/></svg>
+            </span>
+            Dashboard
+          </a>
+          <a class="nav-item" href="#prediction">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v2M5 4l1.4 1.4M2 10h2m16 0h2m-3-6-1.4 1.4M7 10a5 5 0 1 1 10 0c0 2-1.1 3-2 4-.6.7-1 1.2-1 2h-4c0-.8-.4-1.3-1-2-.9-1-2-2-2-4Z"/><path d="M10 19h4m-3 3h2"/></svg>
+            </span>
+            CKD Prediction
+          </a>
+          <a class="nav-item" href="#model-performance">
+            <span class="nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9m5 10V5m5 14v-7m5 7V3"/><path d="M2 21h20"/></svg>
+            </span>
+            Model Performance
+          </a>
+        </nav>
+
+        <div class="sidebar-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9m0 3c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-4c0-4 2-7 7-8 0 5-2 8-7 8Z"/><path d="M5 21h14"/></svg>
+          <span>Early screening today for a healthier tomorrow.</span>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div class="user-info">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+            <span>Logged in as: 9876543210</span>
+          </div>
+          <a class="logout" href="/logout">Logout</a>
+        </header>
+
+        <div class="page-content">
+          <div class="page-heading">
+            <h1>Chronic Kidney Disease Prediction</h1>
+            <p>Enter routine clinical values to estimate whether the patient is likely to have CKD.</p>
+            <svg class="heading-decoration" viewBox="0 0 120 72" fill="none" aria-hidden="true">
+              <path d="M3 36h25l7-7 5 20 7-29 7 23 6-7h12" stroke="currentColor" stroke-width="2"/>
+              <path d="M86 13c-12 0-16 12-14 25 2 11 9 17 18 13 7-3 7-12 5-20-2-10-3-18-9-18Zm23 0c12 0 16 12 14 25-2 11-9 17-18 13-7-3-7-12-5-20 2-10 3-18 9-18Z" fill="#d7f0fa" stroke="#a4dced" stroke-width="1.5"/>
+              <path d="M95 37v23m3-23v23m-11-34c6 0 10 5 10 12m12-12c-6 0-10 5-10 12" stroke="#9fd8e7" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <section class="account-card" id="dashboard-details" aria-label="Patient details">
+            <div>
+              <h2>Patient Details</h2>
+              <p>Signed-in patient account information</p>
+            </div>
+            <dl class="account-details">
+              <div>
+                <dt>Patient Name</dt>
+                <dd>9876543210</dd>
+              </div>
+              <div>
+                <dt>Phone number</dt>
+                <dd>9876543210</dd>
+              </div>
+              <div>
+                <dt>Member since</dt>
+                <dd>2026-10-18 12:51:15</dd>
+              </div>
+            </dl>
+          </section>
+
+          <div id="model-performance" class="performance-card">
+            <h2>Model Performance</h2>
+            <div class="performance-grid">
+              <div class="metric-box">
+                <div class="label">Accuracy</div>
+                <strong>1.0000</strong>
+                <small>Overall classification</small>
+              </div>
+              <div class="metric-box">
+                <div class="label">Precision</div>
+                <strong>1.0000</strong>
+                <small>CKD-positive quality</small>
+              </div>
+              <div class="metric-box">
+                <div class="label">Recall</div>
+                <strong>1.0000</strong>
+                <small>Detection coverage</small>
+              </div>
+              <div class="metric-box">
+                <div class="label">F1 Score</div>
+                <strong>1.0000</strong>
+                <small>Balance metric</small>
+              </div>
+            </div>
+          </div>
+
+          <form id="prediction" method="post" action="/predict">
+            <div class="groups">
+              
+                <section class="group-card patient">
+                  <div class="group-heading">
+                    <div class="group-icon" aria-hidden="true">
+                      
+                        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.1 3.6-7 8-7s8 2.9 8 7H4Z"/></svg>
+                      
+                    </div>
+                    <div>
+                      <h2 class="group-title">Patient Details</h2>
+                      <p class="group-subtitle">Basic patient information</p>
+                    </div>
+                  </div>
+
+                  <div class="group-fields">
+                    
+                      <div class="field">
+                        <label for="age">Age</label>
+                        
+                          <input
+                            id="age"
+                            name="age"
+                            type="number"
+                            step="any"
+                            placeholder="Enter age"
+                          />
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="bp">Blood Pressure</label>
+                        
+                          <input
+                            id="bp"
+                            name="bp"
+                            type="number"
+                            step="any"
+                            placeholder="Enter blood pressure"
+                          />
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="htn">Hypertension</label>
+                        
+                          <select id="htn" name="htn">
+                            <option value="" selected>Choose hypertension</option>
+                            
+                              <option value="yes">Yes</option>
+                            
+                              <option value="no">No</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="dm">Diabetes Mellitus</label>
+                        
+                          <select id="dm" name="dm">
+                            <option value="" selected>Choose diabetes mellitus</option>
+                            
+                              <option value="yes">Yes</option>
+                            
+                              <option value="no">No</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                  </div>
+                </section>
+              
+                <section class="group-card urine">
+                  <div class="group-heading">
+                    <div class="group-icon" aria-hidden="true">
+                      
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s-7 8.1-7 13a7 7 0 0 0 14 0c0-4.9-7-13-7-13Zm-3 13a3 3 0 0 0 3 3v2a5 5 0 0 1-5-5h2Z"/></svg>
+                      
+                    </div>
+                    <div>
+                      <h2 class="group-title">Urine Test Parameters</h2>
+                      <p class="group-subtitle">Urine analysis results</p>
+                    </div>
+                  </div>
+
+                  <div class="group-fields">
+                    
+                      <div class="field">
+                        <label for="sg">Specific Gravity</label>
+                        
+                          <select id="sg" name="sg">
+                            <option value="" selected>Choose specific gravity</option>
+                            
+                              <option value="1.005">1.005</option>
+                            
+                              <option value="1.010">1.010</option>
+                            
+                              <option value="1.015">1.015</option>
+                            
+                              <option value="1.020">1.020</option>
+                            
+                              <option value="1.025">1.025</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="al">Albumin</label>
+                        
+                          <select id="al" name="al">
+                            <option value="" selected>Choose albumin</option>
+                            
+                              <option value="0">0</option>
+                            
+                              <option value="1">1</option>
+                            
+                              <option value="2">2</option>
+                            
+                              <option value="3">3</option>
+                            
+                              <option value="4">4</option>
+                            
+                              <option value="5">5</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="su">Sugar</label>
+                        
+                          <select id="su" name="su">
+                            <option value="" selected>Choose sugar</option>
+                            
+                              <option value="0">0</option>
+                            
+                              <option value="1">1</option>
+                            
+                              <option value="2">2</option>
+                            
+                              <option value="3">3</option>
+                            
+                              <option value="4">4</option>
+                            
+                              <option value="5">5</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="rbc">Red Blood Cells</label>
+                        
+                          <select id="rbc" name="rbc">
+                            <option value="" selected>Choose red blood cells</option>
+                            
+                              <option value="normal">Normal</option>
+                            
+                              <option value="abnormal">Abnormal</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="pc">Pus Cells</label>
+                        
+                          <select id="pc" name="pc">
+                            <option value="" selected>Choose pus cells</option>
+                            
+                              <option value="normal">Normal</option>
+                            
+                              <option value="abnormal">Abnormal</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="pcc">Pus Cell Clumps</label>
+                        
+                          <select id="pcc" name="pcc">
+                            <option value="" selected>Choose pus cell clumps</option>
+                            
+                              <option value="present">Present</option>
+                            
+                              <option value="notpresent">Not present</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="ba">Bacteria</label>
+                        
+                          <select id="ba" name="ba">
+                            <option value="" selected>Choose bacteria</option>
+                            
+                              <option value="present">Present</option>
+                            
+                              <option value="notpresent">Not present</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                  </div>
+                </section>
+              
+                <section class="group-card blood">
+                  <div class="group-heading">
+                    <div class="group-icon" aria-hidden="true">
+                      
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v3l-1 1v12a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7L8 6V3Z"/><path d="M9 11h6"/></svg>
+                      
+                    </div>
+                    <div>
+                      <h2 class="group-title">Blood Test Parameters</h2>
+                      <p class="group-subtitle">Blood examination results</p>
+                    </div>
+                  </div>
+
+                  <div class="group-fields">
+                    
+                      <div class="field">
+                        <label for="bgr">Blood Glucose Random</label>
+                        
+                          <input
+                            id="bgr"
+                            name="bgr"
+                            type="number"
+                            step="any"
+                            placeholder="Enter blood glucose random"
+                          />
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="hemo">Hemoglobin</label>
+                        
+                          <input
+                            id="hemo"
+                            name="hemo"
+                            type="number"
+                            step="any"
+                            placeholder="Enter hemoglobin"
+                          />
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="bu">Blood Urea</label>
+                        
+                          <input
+                            id="bu"
+                            name="bu"
+                            type="number"
+                            step="any"
+                            placeholder="Enter blood urea"
+                          />
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="pcv">Packed Cell Volume</label>
+                        
+                          <input
+                            id="pcv"
+                            name="pcv"
+                            type="number"
+                            step="any"
+                            placeholder="Enter packed cell volume"
+                          />
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="sc">Serum Creatinine</label>
+                        
+                          <input
+                            id="sc"
+                            name="sc"
+                            type="number"
+                            step="any"
+                            placeholder="Enter serum creatinine"
+                          />
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="wc">White Blood Cells</label>
+                        
+                          <input
+                            id="wc"
+                            name="wc"
+                            type="number"
+                            step="any"
+                            placeholder="Enter white blood cells"
+                          />
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="sod">Sodium</label>
+                        
+                          <input
+                            id="sod"
+                            name="sod"
+                            type="number"
+                            step="any"
+                            placeholder="Enter sodium"
+                          />
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="rc">Red Blood Cells</label>
+                        
+                          <input
+                            id="rc"
+                            name="rc"
+                            type="number"
+                            step="any"
+                            placeholder="Enter red blood cells"
+                          />
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="pot">Potassium</label>
+                        
+                          <input
+                            id="pot"
+                            name="pot"
+                            type="number"
+                            step="any"
+                            placeholder="Enter potassium"
+                          />
+                        
+                      </div>
+                    
+                  </div>
+                </section>
+              
+                <section class="group-card other">
+                  <div class="group-heading">
+                    <div class="group-icon" aria-hidden="true">
+                      
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7m-7 4h7"/></svg>
+                      
+                    </div>
+                    <div>
+                      <h2 class="group-title">Other Clinical Information</h2>
+                      <p class="group-subtitle">Additional patient details</p>
+                    </div>
+                  </div>
+
+                  <div class="group-fields">
+                    
+                      <div class="field">
+                        <label for="cad">Coronary Artery Disease</label>
+                        
+                          <select id="cad" name="cad">
+                            <option value="" selected>Choose coronary artery disease</option>
+                            
+                              <option value="yes">Yes</option>
+                            
+                              <option value="no">No</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="appet">Appetite</label>
+                        
+                          <select id="appet" name="appet">
+                            <option value="" selected>Choose appetite</option>
+                            
+                              <option value="good">Good</option>
+                            
+                              <option value="poor">Poor</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="pe">Pedal Edema</label>
+                        
+                          <select id="pe" name="pe">
+                            <option value="" selected>Choose pedal edema</option>
+                            
+                              <option value="yes">Yes</option>
+                            
+                              <option value="no">No</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                      <div class="field">
+                        <label for="ane">Anemia</label>
+                        
+                          <select id="ane" name="ane">
+                            <option value="" selected>Choose anemia</option>
+                            
+                              <option value="yes">Yes</option>
+                            
+                              <option value="no">No</option>
+                            
+                          </select>
+                        
+                      </div>
+                    
+                  </div>
+                </section>
+              
+            </div>
+
+            <button class="analyze-button" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>
+              Analyze Results
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+          </form>
+
+          <p class="medical-note">For screening support only. Results are not a diagnosis; clinical assessment is required.</p>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

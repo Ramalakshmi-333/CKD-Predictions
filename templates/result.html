@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prediction Results | CKDGuard</title>
+    <style>
+      :root {
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        color: #14233d;
+        background: #f5f8fc;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+      * { box-sizing: border-box; }
+      body { min-width: 320px; min-height: 100vh; margin: 0; }
+      /* Top Navigation Header */
+      .top-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        width: 100%;
+        background: rgba(16, 33, 58, 0.95);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid #1d3452;
+        box-shadow: 0 4px 22px rgba(2, 8, 18, 0.35);
+      }
+      .nav-wrap {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 11px 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: inherit;
+      }
+      .brand-mark {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        place-items: center;
+        color: #83dfd2;
+        border-radius: 12px;
+        background: #1c5260;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      }
+      .brand-mark svg { width: 28px; height: 28px; }
+      .brand-meta {
+        display: flex;
+        flex-direction: column;
+      }
+      .brand-name {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #fff;
+        line-height: 1.15;
+      }
+      .brand-tag {
+        font-size: 11px;
+        color: #4cc9e0;
+        font-weight: 650;
+        letter-spacing: 0.02em;
+      }
+      .top-nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(8, 20, 38, 0.6);
+        padding: 4px 6px;
+        border-radius: 12px;
+        border: 1px solid #1d3452;
+      }
+      .top-nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 18px;
+        color: #8da4ba;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-decoration: none;
+        border-radius: 9px;
+        transition: all 160ms ease;
+      }
+      .top-nav-link:hover {
+        color: #e8f1f8;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .nav-icon {
+        display: grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+      }
+      .nav-icon svg { width: 17px; height: 17px; }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .user-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 99px;
+        background: #14304a;
+        color: #e8f1f8;
+        font-size: 12px;
+        font-weight: 650;
+        border: 1px solid #1d3452;
+      }
+      .user-tag svg { width: 15px; height: 15px; color: #4cc9e0; }
+      .btn-logout {
+        background: #193854;
+        color: #fff;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 160ms ease;
+      }
+      .btn-logout:hover { background: #23527a; }
+      main { width: min(900px, calc(100% - 32px)); margin: 38px auto; }
+      .eyebrow {
+        margin: 0 0 8px;
+        color: #27817e;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .1em;
+        text-align: center;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0;
+        color: #102849;
+        font-size: clamp(28px, 4vw, 38px);
+        letter-spacing: -.035em;
+        text-align: center;
+      }
+      .intro {
+        margin: 10px 0 26px;
+        color: #6a7b91;
+        font-size: 15px;
+        text-align: center;
+      }
+      .result-card, .chart-card {
+        border: 1px solid #e7edf4;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 8px 28px rgba(25, 52, 88, .055);
+      }
+      .result-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 16px;
+        padding: 22px 24px;
+      }
+      .result-label {
+        margin: 0 0 7px;
+        color: #75839a;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .result-title { margin: 0; color: #102849; font-size: 23px; font-weight: 800; }
+      .badge {
+        padding: 10px 15px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .ckd { color: #a52b36; background: #fff0f0; }
+      .nockd { color: #13714d; background: #eaf8f0; }
+      .chart-card { padding: 23px 25px 25px; }
+      .chart-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      .chart-heading h2 { margin: 0; color: #18304f; font-size: 19px; }
+      .chart-heading p { margin: 5px 0 0; color: #79869a; font-size: 13px; }
+      .legend { display: flex; flex-wrap: wrap; gap: 14px; color: #596a80; font-size: 12px; }
+      .legend-item { display: flex; align-items: center; gap: 6px; }
+      .dot { width: 9px; height: 9px; border-radius: 50%; }
+      .dot.ckd-dot { background: #d75761; }
+      .dot.no-ckd-dot { background: #39a67e; }
+      .probability-row { margin: 20px 0 24px; }
+      .probability-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .probability-name { color: #30435d; font-size: 14px; font-weight: 700; }
+      .probability-value { color: #14233d; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .track {
+        height: 16px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #edf1f5;
+      }
+      .bar { height: 100%; min-width: 2px; border-radius: inherit; }
+      .bar.ckd-bar { background: linear-gradient(90deg, #e6787d, #c94553); }
+      .bar.no-ckd-bar { background: linear-gradient(90deg, #63c69d, #26946d); }
+      .chart-scale {
+        display: flex;
+        justify-content: space-between;
+        margin-top: -12px;
+        color: #9aa5b4;
+        font-size: 10px;
+      }
+      .chart-footnote {
+        margin: 20px 0 0;
+        padding-top: 14px;
+        color: #75839a;
+        border-top: 1px solid #edf1f5;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .actions { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+      .actions a {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 18px;
+        border: 1px solid #d9e2eb;
+        border-radius: 9px;
+        color: #2f5878;
+        background: #fff;
+        font-size: 13px;
+        font-weight: 750;
+        text-decoration: none;
+      }
+      .actions a.primary { color: #fff; border-color: #287f83; background: #287f83; }
+      @media (max-width: 540px) {
+        .topbar { padding: 9px 15px; }
+        .result-card { align-items: flex-start; flex-direction: column; padding: 19px; }
+        .chart-card { padding: 19px; }
+        .chart-heading { flex-direction: column; }
+        .actions { flex-direction: column; }
+      }
+
+      :root { color-scheme: dark; color: #e7f2ff; background: #071426; }
+      body {
+        color: #e7f2ff;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(20, 184, 216, .12), transparent 500px),
+          #071426;
+      }
+      .topbar { border-color: #1c3150; background: rgba(9, 21, 43, .94); }
+      .user-info { color: #b2c6df; }
+      .logout, .actions a.primary { border-color: #28bfd7; background: #13a8c2; color: #051421; }
+      h1, .result-title, .chart-heading h2 { color: #eff8ff; }
+      .eyebrow { color: #57ddf4; }
+      .intro, .result-label, .chart-heading p, .chart-footnote { color: #91a9c3; }
+      .result-card, .chart-card {
+        border-color: #203754;
+        background: #0c1d36;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, .2);
+      }
+      .badge.ckd { color: #ffb7c2; background: #482539; }
+      .badge.nockd { color: #83f0d5; background: #123b3c; }
+      .legend { color: #b4c8de; }
+      .probability-name, .probability-value { color: #dcecff; }
+      .track { background: #172c47; }
+      .bar.ckd-bar { background: linear-gradient(90deg, #fb879b, #d74e70); }
+      .bar.no-ckd-bar { background: linear-gradient(90deg, #42cfba, #14a88b); }
+      .chart-scale { color: #829ab5; }
+      .chart-footnote { border-color: #203754; }
+      .actions a { border-color: #294566; color: #c7e2f5; background: #0c1d36; }
+      .actions a.primary { color: #04151e; }
+    </style>
+  </head>
+  <body>
+  <!-- Top Navigation Header -->
+  <header class="top-header" role="banner">
+    <div class="nav-wrap">
+      <!-- Brand -->
+      <a class="brand-group" href="/" aria-label="CKDGuard Home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M18 8c-7 0-11 7-10 15 1 7 6 11 12 9 5-2 5-8 4-13-1-6-2-11-6-11Z" fill="currentColor" opacity=".9"/>
+            <path d="M30 8c7 0 11 7 10 15-1 7-6 11-12 9-5-2-5-8-4-13 1-6 2-11 6-11Z" fill="currentColor" opacity=".68"/>
+            <path d="M23 25v15m2-15v15M16 17c4 0 7 3 7 8m9-8c-4 0-7 3-7 8" stroke="#102b3b" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-name">CKDGuard</span>
+          <span class="brand-tag">Early Detection AI</span>
+        </div>
+      </a>
+
+      <!-- Features Menu: 1st CKD Prediction, 2nd Dashboard -->
+      <nav class="top-nav" aria-label="Main features navigation">
+        <a class="top-nav-link" href="/prediction">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 2v2M5 4l1.4 1.4M2 10h2m16 0h2m-3-6-1.4 1.4M7 10a5 5 0 1 1 10 0c0 2-1.1 3-2 4-.6.7-1 1.2-1 2h-4c0-.8-.4-1.3-1-2-.9-1-2-2-2-4Z"/>
+              <path d="M10 19h4m-3 3h2"/>
+            </svg>
+          </span>
+          <span>CKD Prediction</span>
+        </a>
+
+        <a class="top-nav-link" href="/dashboard">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/>
+            </svg>
+          </span>
+          <span>Dashboard</span>
+        </a>
+      </nav>
+
+      <!-- Right Utility Controls -->
+      <div class="top-actions">
+        <div class="user-tag">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+          <span>{{ username }}</span>
+        </div>
+        <a class="btn-logout" href="/logout">Logout</a>
+      </div>
+    </div>
+  </header>
+
+    <main>
+      <p class="eyebrow">CKDGuard · Patient report analysis</p>
+      <h1>Prediction Results</h1>
+      <p class="intro">The chart shows the model's estimated probabilities for this submitted report.</p>
+
+      <section class="result-card" aria-label="Predicted result">
+        <div>
+          <p class="result-label">Model prediction</p>
+          <h2 class="result-title">{{ result.prediction }}</h2>
+        </div>
+        <span class="badge {% if result.prediction == 'CKD' %}ckd{% else %}nockd{% endif %}">
+          {{ result.probability_percent }}% model score
+        </span>
+      </section>
+
+      <section class="chart-card" aria-labelledby="chart-title">
+        <div class="chart-heading">
+          <div>
+            <h2 id="chart-title">Prediction probability</h2>
+            <p>Estimated likelihood for each outcome</p>
+          </div>
+          <div class="legend" aria-label="Chart legend">
+            <span class="legend-item"><span class="dot ckd-dot"></span>CKD</span>
+            <span class="legend-item"><span class="dot no-ckd-dot"></span>No CKD</span>
+          </div>
+        </div>
+
+        <div class="probability-row">
+          <div class="probability-meta">
+            <span class="probability-name">CKD</span>
+            <span class="probability-value">{{ result.ckd_probability }}%</span>
+          </div>
+          <div class="track" role="img" aria-label="CKD probability {{ result.ckd_probability }} percent">
+            <div class="bar ckd-bar" style="width: {{ result.ckd_probability }}%"></div>
+          </div>
+        </div>
+
+        <div class="probability-row">
+          <div class="probability-meta">
+            <span class="probability-name">No CKD</span>
+            <span class="probability-value">{{ result.no_ckd_probability }}%</span>
+          </div>
+          <div class="track" role="img" aria-label="No CKD probability {{ result.no_ckd_probability }} percent">
+            <div class="bar no-ckd-bar" style="width: {{ result.no_ckd_probability }}%"></div>
+          </div>
+        </div>
+
+        <div class="chart-scale" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+        <p class="chart-footnote">Probabilities are model estimates from the submitted clinical values, not a diagnosis. A qualified healthcare professional should interpret the report and determine next steps.</p>
+      </section>
+
+      <nav class="actions" aria-label="Result actions">
+        <a class="primary" href="/prediction">New Prediction</a>
+        <a class="secondary" href="/dashboard" style="padding:10px 18px;border-radius:8px;border:1px solid #c9d8e5;text-decoration:none;font-weight:700;font-size:13px;color:#183652;display:inline-block;background:#fff;">View in Dashboard</a>
+        <a href="/logout">Log out</a>
+      </nav>
+    </main>
+    {% include "chatbot.html" %}
+  </body>
+</html>

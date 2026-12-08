@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CKDGuard | CKD Prediction</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        color: #183047;
+        background: #f2f7f8;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background: #f2f7f8;
+      }
+
+      /* Top Navigation Header */
+      .top-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        width: 100%;
+        background: rgba(16, 33, 58, 0.95);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid #1d3452;
+        box-shadow: 0 4px 22px rgba(2, 8, 18, 0.35);
+      }
+
+      [data-theme="light"] .top-header {
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 4px 18px rgba(18, 51, 65, 0.06);
+      }
+
+      .nav-wrap {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 11px 26px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+
+      .brand-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        place-items: center;
+        color: #83dfd2;
+        border-radius: 12px;
+        background: #1c5260;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      }
+
+      .brand-mark svg { width: 28px; height: 28px; }
+
+      .brand-meta {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .brand-name {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #fff;
+        line-height: 1.15;
+      }
+
+      [data-theme="light"] .brand-name {
+        color: #12384a;
+      }
+
+      .brand-tag {
+        font-size: 11px;
+        color: #4cc9e0;
+        font-weight: 650;
+        letter-spacing: 0.02em;
+      }
+
+      /* Top Navigation Tabs: First CKD Prediction, Next Dashboard */
+      .top-nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(8, 20, 38, 0.6);
+        padding: 4px 6px;
+        border-radius: 12px;
+        border: 1px solid #1d3452;
+      }
+
+      [data-theme="light"] .top-nav {
+        background: #e9f3f5;
+        border-color: #d1e2e6;
+      }
+
+      .top-nav-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 18px;
+        color: #8da4ba;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-decoration: none;
+        border-radius: 9px;
+        transition: all 160ms ease;
+      }
+
+      .top-nav-link:hover {
+        color: #e8f1f8;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .top-nav-link.active {
+        color: #fff;
+        background: linear-gradient(100deg, #248b87, #287d82);
+        box-shadow: 0 4px 14px rgba(36, 139, 135, 0.35);
+      }
+
+      [data-theme="light"] .top-nav-link.active {
+        background: linear-gradient(100deg, #278e83, #1f776e);
+        color: #fff;
+      }
+
+      .nav-icon {
+        display: grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+      }
+
+      .nav-icon svg { width: 17px; height: 17px; }
+
+      /* Top Utility Actions */
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .user-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 99px;
+        background: #14304a;
+        color: #e8f1f8;
+        font-size: 12px;
+        font-weight: 650;
+        border: 1px solid #1d3452;
+      }
+
+      .user-tag svg { width: 15px; height: 15px; color: #4cc9e0; }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 7px 15px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: 0;
+        transition: all 160ms ease;
+      }
+
+      .btn-ghost {
+        background: transparent;
+        color: #e8f1f8;
+        border: 1px solid #1d3452;
+      }
+
+      .btn-ghost:hover {
+        background: #14304a;
+        border-color: #4cc9e0;
+      }
+
+      .btn-logout {
+        background: #193854;
+        color: #fff;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 160ms ease;
+      }
+
+      .btn-logout:hover { background: #23527a; }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 4px 10px 28px;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        flex: 0 0 58px;
+        place-items: center;
+        color: #83dfd2;
+        border-radius: 17px;
+        background: #1c5260;
+      }
+
+      .brand-mark svg { width: 40px; height: 40px; }
+
+      .brand-name {
+        margin: 0;
+        color: #fff;
+        font-size: 22px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+      }
+
+      .brand-tagline {
+        margin: 5px 0 0;
+        color: #b7d0d6;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .side-nav {
+        display: grid;
+        gap: 8px;
+        margin-top: 2px;
+      }
+
+      .nav-item {
+        display: flex;
+        min-height: 48px;
+        align-items: center;
+        gap: 13px;
+        padding: 0 14px;
+        color: #d4e4e8;
+        border-radius: 11px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+      }
+
+      .nav-item:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateX(2px);
+      }
+
+      .nav-item.active {
+        color: #fff;
+        background: linear-gradient(100deg, #248b87, #287d82);
+        box-shadow: inset 0 0 0 1px rgba(180, 242, 232, 0.2);
+      }
+
+      a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+        outline: 3px solid rgba(36, 139, 135, 0.38);
+        outline-offset: 3px;
+      }
+
+      .nav-icon {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+        place-items: center;
+      }
+
+      .nav-icon svg { width: 21px; height: 21px; }
+
+      .sidebar-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin: auto 10px 18px;
+        padding: 18px 14px;
+        color: #e8f3ff;
+        border: 1px solid rgba(187, 217, 246, 0.1);
+        border-radius: 14px;
+        background: rgba(50, 105, 113, 0.34);
+        font-size: 14px;
+        font-weight: 650;
+        line-height: 1.45;
+      }
+
+      .sidebar-note svg {
+        width: 29px;
+        height: 29px;
+        flex: 0 0 29px;
+        color: #66d1c8;
+      }
+
+      main {
+        min-width: 0;
+        background:
+          radial-gradient(ellipse at 95% 8%, rgba(97, 189, 176, 0.12), transparent 360px),
+          #f5f8fa;
+      }
+
+      .topbar {
+        display: flex;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        min-height: 66px;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 24px;
+        padding: 10px 34px;
+        border-bottom: 1px solid #e5ecef;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #365164;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .user-info svg { width: 18px; height: 18px; }
+
+      .logout {
+        padding: 8px 16px;
+        color: #fff;
+        border-radius: 999px;
+        background: #194452;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background 160ms ease, transform 160ms ease;
+      }
+
+      .logout:hover { background: #24766f; transform: translateY(-1px); }
+
+      .page-content {
+        width: min(100%, 1500px);
+        margin: 0 auto;
+        padding: 30px clamp(18px, 3vw, 44px) 40px;
+      }
+
+      .page-heading {
+        position: relative;
+        padding: 4px 132px 16px 0;
+        text-align: left;
+      }
+
+      .page-heading h1 {
+        margin: 0 0 4px;
+        color: #17384b;
+        font-size: clamp(27px, 2.3vw, 38px);
+        font-weight: 780;
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+      }
+
+      .page-heading p {
+        margin: 0;
+        color: #69808d;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      .account-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+        margin: 0 0 20px;
+        padding: 20px 22px;
+        border: 1px solid #e1ebec;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(25, 61, 73, 0.045);
+      }
+
+      .account-card h2 {
+        margin: 0 0 3px;
+        color: #17384b;
+        font-size: 16px;
+      }
+
+      .account-card p {
+        margin: 0;
+        color: #718793;
+        font-size: 12px;
+      }
+
+      .account-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px 34px;
+        margin: 0;
+      }
+
+      .account-details div { min-width: 130px; }
+      .account-details dt {
+        color: #728692;
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .account-details dd {
+        margin: 3px 0 0;
+        color: #21485a;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .heading-decoration {
+        position: absolute;
+        top: 6px;
+        right: 7px;
+        width: 116px;
+        height: 68px;
+        color: #9cd9d0;
+        opacity: 0.75;
+      }
+
+      .groups {
+        display: grid;
+        grid-template-columns: minmax(190px, 0.88fr) minmax(310px, 1.28fr) minmax(390px, 1.48fr) minmax(250px, 1.05fr);
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .group-card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #e1e9eb;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(25, 61, 73, 0.045);
+        transition: box-shadow 180ms ease, transform 180ms ease;
+      }
+
+      .group-card:hover {
+        box-shadow: 0 12px 30px rgba(25, 61, 73, 0.085);
+        transform: translateY(-2px);
+      }
+
+      .group-heading {
+        display: flex;
+        min-height: 72px;
+        align-items: center;
+        gap: 12px;
+        padding: 13px 16px;
+      }
+
+      .group-card.patient .group-heading { background: #eaf6f5; }
+      .group-card.urine .group-heading { background: #e9f6f3; }
+      .group-card.blood .group-heading { background: #fdf1ef; }
+      .group-card.other .group-heading { background: #f1f2fa; }
+
+      .group-icon {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        place-items: center;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.86);
+      }
+
+      .group-icon svg { width: 22px; height: 22px; }
+      .patient .group-icon, .patient .group-icon svg { color: #277b77; }
+      .urine .group-icon, .urine .group-icon svg { color: #25877c; }
+      .blood .group-icon, .blood .group-icon svg { color: #b95c52; }
+      .other .group-icon, .other .group-icon svg { color: #5e6596; }
+
+      .group-title {
+        margin: 0;
+        color: #183b4d;
+        font-size: 15px;
+        font-weight: 750;
+        line-height: 1.2;
+      }
+
+      .group-subtitle {
+        margin: 3px 0 0;
+        color: #718692;
+        font-size: 11px;
+      }
+
+      .group-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 14px;
+        padding: 18px 16px 20px;
+      }
+
+      .patient .group-fields,
+      .other .group-fields {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .field {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .field label {
+        overflow: hidden;
+        color: #365264;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .field label strong {
+        color: #1b4052;
+        font-size: 12px;
+      }
+
+      .field input,
+      .field select {
+        width: 100%;
+        height: 42px;
+        min-width: 0;
+        padding: 0 12px;
+        color: #29495a;
+        border: 1px solid #d6e2e5;
+        border-radius: 9px;
+        background: #fff;
+        font: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .field input::placeholder { color: #91a2aa; }
+      .field input:focus, .field select:focus {
+        border-color: #3b9a90;
+        box-shadow: 0 0 0 3px rgba(56, 153, 142, 0.13);
+      }
+
+      .analyze-button {
+        display: flex;
+        width: 100%;
+        min-height: 52px;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+        color: #fff;
+        border: 0;
+        border-radius: 11px;
+        background: linear-gradient(100deg, #278e83, #267c82);
+        box-shadow: 0 7px 18px rgba(31, 118, 122, 0.2);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 750;
+        cursor: pointer;
+      }
+
+      .analyze-button:hover {
+        background: linear-gradient(100deg, #207c73, #1f6c72);
+        box-shadow: 0 9px 22px rgba(31, 118, 122, 0.25);
+      }
+      .analyze-button svg { width: 19px; height: 19px; }
+
+      .medical-note {
+        margin: 12px 0 0;
+        color: #718692;
+        font-size: 11px;
+        line-height: 1.45;
+        text-align: center;
+        max-width: 760px;
+        margin-right: auto;
+        margin-left: auto;
+      }
+
+      @media (max-width: 1450px) {
+        .app-shell { grid-template-columns: 230px minmax(0, 1fr); }
+        .page-content { padding-right: 18px; padding-left: 18px; }
+        .groups {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 14px;
+        }
+        .patient .group-fields, .other .group-fields {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        .app-shell { grid-template-columns: 1fr; }
+        .sidebar {
+          position: static;
+          min-height: 0;
+          height: auto;
+          padding: 10px 14px;
+        }
+        .brand { padding: 2px 4px 10px; }
+        .brand-mark { width: 42px; height: 42px; flex-basis: 42px; }
+        .brand-mark svg { width: 30px; height: 30px; }
+        .brand-name { font-size: 18px; }
+        .brand-tagline { display: none; }
+        .side-nav { display: flex; overflow-x: auto; margin: 0; }
+        .nav-item { min-height: 40px; padding: 0 10px; white-space: nowrap; }
+        .sidebar-note { display: none; }
+        .topbar { min-height: 52px; padding: 8px 16px; }
+        .page-content { padding: 15px 14px 22px; }
+        .page-heading { padding: 0 0 20px; }
+        .page-heading h1 { font-size: 27px; }
+        .page-heading p { font-size: 13px; }
+        .heading-decoration { display: none; }
+        .account-card { align-items: flex-start; flex-direction: column; }
+        .groups { grid-template-columns: 1fr; }
+        .patient .group-fields, .other .group-fields {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 420px) {
+        .group-fields, .patient .group-fields, .other .group-fields {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .user-info { font-size: 11px; }
+        .account-details { gap: 12px 18px; }
+      }
+
+      :root {
+        color-scheme: dark;
+        color: #e7f2ff;
+        background: #071426;
+      }
+
+      body { background: #071426; }
+      main {
+        background:
+          radial-gradient(ellipse at 90% 0%, rgba(20, 184, 216, 0.12), transparent 420px),
+          #071426;
+      }
+      .sidebar { background: linear-gradient(160deg, #0d1b35, #09152b); }
+      .brand-mark { color: #57ddf4; background: #122c4b; }
+      .brand-tagline, .nav-item, .sidebar-note { color: #9bb3ce; }
+      .nav-item.active {
+        color: #e9fbff;
+        background: linear-gradient(100deg, #087d9b, #086985);
+        box-shadow: inset 0 0 0 1px rgba(87, 221, 244, 0.24);
+      }
+      .sidebar-note {
+        border-color: rgba(87, 221, 244, 0.14);
+        background: rgba(14, 72, 98, 0.35);
+      }
+      .sidebar-note svg { color: #57ddf4; }
+      .topbar {
+        border-color: #1c3150;
+        background: rgba(9, 21, 43, 0.94);
+      }
+      .user-info { color: #b2c6df; }
+      .logout { background: #087d9b; }
+      .logout:hover { background: #0b9ab8; }
+      .page-heading h1, .account-card h2 { color: #eef7ff; }
+      .page-heading p, .account-card p { color: #94aac4; }
+      .page-heading { padding-bottom: 22px; }
+      .account-card, .group-card, .insight-card, .metric-indicator {
+        border-color: #203754;
+        background: #0c1d36;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+      }
+      .account-card { margin-bottom: 24px; }
+      .group-card:hover {
+        box-shadow: 0 15px 34px rgba(0, 0, 0, 0.28);
+      }
+      .group-card.patient .group-heading,
+      .group-card.urine .group-heading,
+      .group-card.blood .group-heading,
+      .group-card.other .group-heading { background: #102743; }
+      .group-icon { background: #132e4b; }
+      .patient .group-icon, .patient .group-icon svg,
+      .urine .group-icon, .urine .group-icon svg,
+      .blood .group-icon, .blood .group-icon svg,
+      .other .group-icon, .other .group-icon svg { color: #57ddf4; }
+      .group-title, .field label, .field label strong { color: #dcecff; }
+      .group-subtitle, .medical-note { color: #8ea7c2; }
+      .field input, .field select {
+        color: #e6f3ff;
+        border-color: #294566;
+        background: #09182e;
+        color-scheme: dark;
+      }
+      .field input::placeholder { color: #728ba7; }
+      .field input:focus, .field select:focus {
+        border-color: #34c8e6;
+        box-shadow: 0 0 0 3px rgba(52, 200, 230, 0.15);
+      }
+      .analyze-button {
+        color: #051421;
+        background: linear-gradient(100deg, #65e4f2, #22bfdc);
+        box-shadow: 0 8px 24px rgba(34, 191, 220, 0.17);
+      }
+      .analyze-button:hover {
+        background: linear-gradient(100deg, #85edf5, #44d3e8);
+        box-shadow: 0 10px 28px rgba(34, 191, 220, 0.25);
+      }
+      a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+        outline-color: rgba(87, 221, 244, 0.62);
+      }
+
+      .analytics-section { margin-top: 38px; }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+      .analytics-heading { margin-bottom: 17px; }
+      .analytics-eyebrow {
+        margin: 0 0 5px;
+        color: #57ddf4;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .15em;
+      }
+      .analytics-heading h2 {
+        margin: 0;
+        color: #edf7ff;
+        font-size: 23px;
+      }
+      .performance-indicators {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .metric-indicator { padding: 15px 17px; border-radius: 12px; }
+      .metric-indicator span {
+        display: block;
+        color: #8ea7c2;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+      }
+      .metric-indicator strong {
+        display: block;
+        margin-top: 7px;
+        color: #68e1f2;
+        font-size: 25px;
+        font-variant-numeric: tabular-nums;
+      }
+      .analytics-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+        gap: 14px;
+      }
+      .insight-card { min-width: 0; padding: 19px; border: 1px solid #203754; border-radius: 15px; }
+      .insight-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .insight-card h3 { margin: 0; color: #eaf5ff; font-size: 16px; }
+      .insight-card-header p { margin: 5px 0 0; color: #8ea7c2; font-size: 11px; line-height: 1.5; }
+      .chart-select {
+        max-width: 150px;
+        min-height: 34px;
+        padding: 0 9px;
+        color: #cce5f6;
+        border: 1px solid #294566;
+        border-radius: 8px;
+        background: #09182e;
+        font: inherit;
+        font-size: 11px;
+      }
+      .compare-list, .feature-list { display: grid; gap: 14px; }
+      .compare-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(80px, 1.35fr) 42px; align-items: center; gap: 10px; }
+      .compare-name, .feature-name { color: #c4d6e9; font-size: 11px; font-weight: 650; }
+      .compare-value, .feature-value { color: #dff7ff; font-size: 11px; font-weight: 750; text-align: right; font-variant-numeric: tabular-nums; }
+      .chart-track { height: 8px; overflow: hidden; border-radius: 99px; background: #172c47; }
+      .chart-bar {
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #167da8, #5ce0f1);
+        transition: width 420ms cubic-bezier(.2, .7, .2, 1);
+      }
+      .compare-row:last-child .chart-bar { background: linear-gradient(90deg, #0799a9, #76f1dd); }
+      .feature-row { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(70px, 1.1fr) 42px; align-items: center; gap: 10px; }
+      .feature-row[hidden] { display: none; }
+      .feature-row .chart-bar { background: linear-gradient(90deg, #087d9b, #57ddf4); }
+      .chart-note {
+        margin: 17px 0 0;
+        padding-top: 12px;
+        color: #829ab5;
+        border-top: 1px solid #203754;
+        font-size: 10px;
+        line-height: 1.5;
+      }
+      .prediction-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(3, 11, 23, 0.78);
+        backdrop-filter: blur(8px);
+      }
+      .prediction-overlay[hidden] { display: none; }
+      .progress-dialog {
+        width: min(360px, 100%);
+        padding: 26px;
+        border: 1px solid #294566;
+        border-radius: 17px;
+        background: #0c1d36;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, .4);
+        text-align: center;
+      }
+      .progress-spinner {
+        width: 42px;
+        height: 42px;
+        margin: 0 auto 15px;
+        border: 3px solid #24405e;
+        border-top-color: #57ddf4;
+        border-radius: 50%;
+        animation: spin 850ms linear infinite;
+      }
+      .progress-dialog h2 { margin: 0; color: #eff8ff; font-size: 17px; }
+      .progress-dialog p { margin: 7px 0 17px; color: #91a9c3; font-size: 12px; }
+      .progress-track { height: 6px; overflow: hidden; border-radius: 99px; background: #1a304d; }
+      .progress-fill {
+        width: 38%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #1684a7, #68e6f3);
+        animation: progress 1.35s ease-in-out infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @keyframes progress {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(370%); }
+      }
+
+      @media (max-width: 900px) {
+        .analytics-grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 600px) {
+        .performance-indicators { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .compare-row { grid-template-columns: minmax(100px, 1fr) minmax(60px, 1.2fr) 38px; gap: 7px; }
+        .insight-card { padding: 15px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Navigation Header: Brand on left, Features in center (CKD Prediction FIRST, Dashboard NEXT), Profile/Logout on right -->
+  <header class="top-header" role="banner">
+    <div class="nav-wrap">
+      <!-- Brand -->
+      <a class="brand-group" href="/" aria-label="CKDGuard Home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M18 8c-7 0-11 7-10 15 1 7 6 11 12 9 5-2 5-8 4-13-1-6-2-11-6-11Z" fill="currentColor" opacity=".9"/>
+            <path d="M30 8c7 0 11 7 10 15-1 7-6 11-12 9-5-2-5-8-4-13 1-6 2-11 6-11Z" fill="currentColor" opacity=".68"/>
+            <path d="M23 25v15m2-15v15M16 17c4 0 7 3 7 8m9-8c-4 0-7 3-7 8" stroke="#102b3b" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <span class="brand-name">CKDGuard</span>
+          <span class="brand-tag">Early Detection AI</span>
+        </div>
+      </a>
+
+      <!-- Features Menu: 1st CKD Prediction, 2nd Dashboard -->
+      <nav class="top-nav" aria-label="Main features navigation">
+        <a class="top-nav-link active" href="/prediction" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 2v2M5 4l1.4 1.4M2 10h2m16 0h2m-3-6-1.4 1.4M7 10a5 5 0 1 1 10 0c0 2-1.1 3-2 4-.6.7-1 1.2-1 2h-4c0-.8-.4-1.3-1-2-.9-1-2-2-2-4Z"/>
+              <path d="M10 19h4m-3 3h2"/>
+            </svg>
+          </span>
+          <span>CKD Prediction</span>
+        </a>
+
+        <a class="top-nav-link" href="/dashboard">
+          <span class="nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/>
+            </svg>
+          </span>
+          <span>Dashboard</span>
+        </a>
+      </nav>
+
+      <!-- Right Utility Controls -->
+      <div class="top-actions">
+        <div class="user-tag">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+          <span>{{ username }}</span>
+        </div>
+        <button class="btn btn-ghost" id="theme-toggle" type="button" aria-label="Toggle theme">
+          Switch theme
+        </button>
+        <a class="btn btn-ghost" href="{{ url_for('account_email') }}">Recovery email</a>
+        <a class="btn-logout" href="/logout">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-content">
+          <section class="account-card" id="dashboard-details" aria-label="Patient details">
+            <div>
+              <h2>Patient Details</h2>
+              <p>Signed-in patient account information</p>
+            </div>
+          </section>
+
+          <div class="page-heading">
+            <h1>Chronic Kidney Disease Prediction</h1>
+            <p>Enter routine clinical values to estimate whether the patient is likely to have CKD.</p>
+            <svg class="heading-decoration" viewBox="0 0 120 72" fill="none" aria-hidden="true">
+              <path d="M3 36h25l7-7 5 20 7-29 7 23 6-7h12" stroke="currentColor" stroke-width="2"/>
+              <path d="M86 13c-12 0-16 12-14 25 2 11 9 17 18 13 7-3 7-12 5-20-2-10-3-18-9-18Zm23 0c12 0 16 12 14 25-2 11-9 17-18 13-7-3-7-12-5-20 2-10 3-18 9-18Z" fill="#d7f0fa" stroke="#a4dced" stroke-width="1.5"/>
+              <path d="M95 37v23m3-23v23m-11-34c6 0 10 5 10 12m12-12c-6 0-10 5-10 12" stroke="#9fd8e7" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <form id="prediction" method="post" action="/predict">
+            <div class="groups">
+              {% for group in groups %}
+                <section class="group-card {{ group.key }}">
+                  <div class="group-heading">
+                    <div class="group-icon" aria-hidden="true">
+                      {% if group.icon == "person" %}
+                        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.1 3.6-7 8-7s8 2.9 8 7H4Z"/></svg>
+                      {% elif group.icon == "drop" %}
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s-7 8.1-7 13a7 7 0 0 0 14 0c0-4.9-7-13-7-13Zm-3 13a3 3 0 0 0 3 3v2a5 5 0 0 1-5-5h2Z"/></svg>
+                      {% elif group.icon == "blood" %}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v3l-1 1v12a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2V7L8 6V3Z"/><path d="M9 11h6"/></svg>
+                      {% else %}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7m-7 4h7"/></svg>
+                      {% endif %}
+                    </div>
+                    <div>
+                      <h2 class="group-title">{{ group.title }}</h2>
+                      <p class="group-subtitle">{{ group.subtitle }}</p>
+                    </div>
+                  </div>
+
+                  <div class="group-fields">
+                    {% if group.key == "patient" %}
+                      <div class="field">
+                        <label for="patient_id">Patient ID <small style="color:#8ea7c2;font-weight:normal;">(optional)</small></label>
+                        <input
+                          id="patient_id"
+                          name="patient_id"
+                          type="text"
+                          placeholder="e.g. P-1050 (auto if empty)"
+                        />
+                      </div>
+                    {% endif %}
+                    {% for field in group.fields %}
+                      <div class="field">
+                        <label for="{{ field.name }}">{{ field.label }}</label>
+                        {% if field.type == "select" %}
+                          <select id="{{ field.name }}" name="{{ field.name }}">
+                            <option value="" selected>Choose {{ field.label|lower }}</option>
+                            {% for value, label in field.options %}
+                              <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                          </select>
+                        {% else %}
+                          <input
+                            id="{{ field.name }}"
+                            name="{{ field.name }}"
+                            type="number"
+                            step="any"
+                            placeholder="Enter {{ field.label|lower }}"
+                          />
+                        {% endif %}
+                      </div>
+                    {% endfor %}
+                  </div>
+                </section>
+              {% endfor %}
+            </div>
+
+            <button class="analyze-button" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 5 16 3-8h5"/></svg>
+              <span id="analyze-label">Analyze Results</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
+          </form>
+
+          <p class="medical-note">For screening support only. Results are not a diagnosis; clinical assessment is required.</p>
+
+          <section class="analytics-section" aria-labelledby="analytics-title">
+            <div class="analytics-heading">
+              <p class="analytics-eyebrow">CKD PREDICTION ANALYTICS</p>
+              <h2 id="analytics-title">Model Insights</h2>
+            </div>
+            <div class="performance-indicators" aria-label="Stacking model performance">
+              <div class="metric-indicator"><span>Accuracy</span><strong>{{ '%.1f'|format(model_metrics.accuracy * 100) }}%</strong></div>
+              <div class="metric-indicator"><span>Precision</span><strong>{{ '%.1f'|format(model_metrics.precision * 100) }}%</strong></div>
+              <div class="metric-indicator"><span>Recall</span><strong>{{ '%.1f'|format(model_metrics.recall * 100) }}%</strong></div>
+              <div class="metric-indicator"><span>F1 score</span><strong>{{ '%.1f'|format(model_metrics.f1 * 100) }}%</strong></div>
+            </div>
+
+            <div class="analytics-grid">
+              <section class="insight-card" aria-labelledby="comparison-title">
+                <div class="insight-card-header">
+                  <div>
+                    <h3 id="comparison-title">Model comparison</h3>
+                    <p>Held-out test split performance</p>
+                  </div>
+                  <label>
+                    <span class="visually-hidden">Compare by metric</span>
+                    <select class="chart-select" id="comparison-metric" aria-label="Compare models by metric">
+                      <option value="accuracy">Accuracy</option>
+                      <option value="precision">Precision</option>
+                      <option value="recall">Recall</option>
+                      <option value="f1">F1 score</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="compare-list" id="comparison-chart">
+                  {% for model in comparison_metrics %}
+                    <div class="compare-row"
+                         data-accuracy="{{ model.accuracy }}"
+                         data-precision="{{ model.precision }}"
+                         data-recall="{{ model.recall }}"
+                         data-f1="{{ model.f1 }}">
+                      <span class="compare-name">{{ model.name }}</span>
+                      <div class="chart-track" aria-hidden="true"><div class="chart-bar" style="width: {{ model.accuracy * 100 }}%"></div></div>
+                      <span class="compare-value">{{ '%.1f'|format(model.accuracy * 100) }}%</span>
+                    </div>
+                  {% endfor %}
+                </div>
+                <p class="chart-note">Metrics use the project’s fixed stratified hold-out split. Performance can differ on new patient populations.</p>
+              </section>
+
+              <section class="insight-card" aria-labelledby="importance-title">
+                <div class="insight-card-header">
+                  <div>
+                    <h3 id="importance-title">Feature importance</h3>
+                    <p>Global Random Forest importance by clinical feature</p>
+                  </div>
+                  <label>
+                    <span class="visually-hidden">Filter features by category</span>
+                    <select class="chart-select" id="feature-filter" aria-label="Filter feature importance by category">
+                      <option value="all">All groups</option>
+                      {% for group_name in feature_groups %}
+                        <option value="{{ group_name }}">{{ group_name }}</option>
+                      {% endfor %}
+                    </select>
+                  </label>
+                </div>
+                <div class="feature-list" id="feature-chart">
+                  {% for feature in feature_importance %}
+                    <div class="feature-row" data-group="{{ feature.group }}">
+                      <span class="feature-name">{{ feature.label }}</span>
+                      <div class="chart-track" aria-hidden="true"><div class="chart-bar" style="width: {{ feature.importance }}%"></div></div>
+                      <span class="feature-value">{{ '%.1f'|format(feature.importance) }}%</span>
+                    </div>
+                  {% endfor %}
+                </div>
+                <p class="chart-note">These are global model-level importances, not explanations for an individual prediction and not evidence of causation.</p>
+              </section>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <div class="prediction-overlay" id="prediction-overlay" role="status" aria-live="polite" aria-hidden="true" hidden>
+      <div class="progress-dialog">
+        <div class="progress-spinner" aria-hidden="true"></div>
+        <h2>Analyzing clinical values</h2>
+        <p>Preparing your screening estimate…</p>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+      </div>
+    </div>
+    <script>
+      const comparisonMetric = document.getElementById("comparison-metric");
+      comparisonMetric.addEventListener("change", () => {
+        const metric = comparisonMetric.value;
+        document.querySelectorAll("#comparison-chart .compare-row").forEach((row) => {
+          const score = Number(row.dataset[metric]) * 100;
+          row.querySelector(".chart-bar").style.width = `${score}%`;
+          row.querySelector(".compare-value").textContent = `${score.toFixed(1)}%`;
+        });
+      });
+
+      document.getElementById("feature-filter").addEventListener("change", (event) => {
+        const selectedGroup = event.currentTarget.value;
+        document.querySelectorAll("#feature-chart .feature-row").forEach((row) => {
+          row.hidden = selectedGroup !== "all" && row.dataset.group !== selectedGroup;
+        });
+      });
+
+      document.getElementById("prediction").addEventListener("submit", () => {
+        const overlay = document.getElementById("prediction-overlay");
+        overlay.hidden = false;
+        overlay.setAttribute("aria-hidden", "false");
+        document.querySelector(".analyze-button").disabled = true;
+        document.getElementById("analyze-label").textContent = "Analyzing…";
+      });
+    </script>
+    <script>
+      var themeBtn = document.getElementById("theme-toggle");
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function() {
+          var doc = document.documentElement;
+          var current = doc.getAttribute("data-theme") || "dark";
+          var next = current === "dark" ? "light" : "dark";
+          doc.setAttribute("data-theme", next);
+          localStorage.setItem("ckdguard_theme", next);
+        });
+        var savedTheme = localStorage.getItem("ckdguard_theme");
+        if (savedTheme) {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+      }
+    </script>
+    {% include "chatbot.html" %}
+  </body>
+</html>
